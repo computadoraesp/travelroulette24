@@ -17,6 +17,7 @@ import java.net.URL
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Client for collaborative Trip Hub synchronization (creation, RSVP polling, and participant replies).
@@ -98,7 +99,7 @@ object TripHubHelper {
 
         while (true) {
             try {
-                val list = withContext<List<HubResponse>?>(Dispatchers.IO) {
+                val list = withContext(Dispatchers.IO) {
                     val url = URL("$endpoint/trip/$hubId")
                     val conn = (url.openConnection() as HttpURLConnection).apply {
                         requestMethod = "GET"
@@ -129,7 +130,7 @@ object TripHubHelper {
             } catch (_: Exception) {
                 emit(emptyList())
             }
-            delay(intervalMs)
+            delay(intervalMs.milliseconds)
         }
     }
 

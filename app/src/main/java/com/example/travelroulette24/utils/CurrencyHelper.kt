@@ -70,7 +70,7 @@ object CurrencyHelper {
         "CLP" to "CLP$",
         "PEN" to "S/",
         "BRL" to "R$",
-        "UYU" to "\$U",
+        "UYU" to $$"$U",
         "CAD" to "CA$",
         "AUD" to "A$",
         "NZD" to "NZ$",

@@ -18,6 +18,7 @@ import java.util.TimeZone
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.resume
 import kotlin.math.*
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * On-Device Free Geolocation, Reverse-Geocoding, and Global Transportation Hub Resolver.
@@ -209,8 +210,8 @@ class LocalLocationHubResolver(private val context: Context) {
                 else {
                     val geocoder = Geocoder(context, Locale.getDefault())
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        withTimeoutOrNull(3000L) {
-                            suspendCancellableCoroutine<String?> { cont ->
+                        withTimeoutOrNull(3000L.milliseconds) {
+                            suspendCancellableCoroutine { cont ->
                                 try {
                                     geocoder.getFromLocation(latitude, longitude, 1) { addresses ->
                                         val city = addresses.firstOrNull()?.let { addr ->
@@ -616,7 +617,7 @@ class LocalLocationHubResolver(private val context: Context) {
                     list
                 } else {
                     val remaining = list.filterNot { it.trim().lowercase(Locale.US) in excludedLower }
-                    if (remaining.isNotEmpty()) remaining else list
+                    remaining.ifEmpty { list }
                 }
             }
         }

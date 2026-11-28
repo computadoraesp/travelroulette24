@@ -87,7 +87,7 @@ class ByokTravelService(
         val navitiaToken = credentials.navitiaToken
         if (navitiaToken.isNotBlank()) {
             val offers = surfaceService.fetchNavitiaTrainOffers(navitiaToken, originHubs)
-            if (offers != null && offers.isNotEmpty()) {
+            if (!offers.isNullOrEmpty()) {
                 quotaGovernor?.putCachedOffers(cacheKey, offers)
                 return@withContext offers
             }
@@ -100,7 +100,7 @@ class ByokTravelService(
                 mode = mode,
                 stayMinHours = stayMinHours
             )
-            if (hafasOffers != null && hafasOffers.isNotEmpty()) {
+            if (!hafasOffers.isNullOrEmpty()) {
                 quotaGovernor?.putCachedOffers(cacheKey, hafasOffers)
                 return@withContext hafasOffers
             }

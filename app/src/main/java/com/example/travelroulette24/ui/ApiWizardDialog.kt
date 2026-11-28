@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -48,6 +47,7 @@ import com.example.travelroulette24.R
 import com.example.travelroulette24.data.byok.ApiCredentialsManager
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Updated Step-by-Step API & Features Wizard for TravelRoulette24.
@@ -224,7 +224,7 @@ fun ApiWizardDialog(
                         onTestAmadeus = {
                             coroutineScope.launch {
                                 isTestingConnection = true
-                                delay(700)
+                                delay(700.milliseconds)
                                 isTestingConnection = false
                                 testResultStatus = if (amadeusKey.length >= 8 && amadeusSecret.length >= 6) {
                                     msgAmadeusOk
@@ -236,7 +236,7 @@ fun ApiWizardDialog(
                         onTestKiwi = {
                             coroutineScope.launch {
                                 isTestingConnection = true
-                                delay(700)
+                                delay(700.milliseconds)
                                 isTestingConnection = false
                                 testResultStatus = if (kiwiKey.length >= 10) {
                                     msgKiwiOk
@@ -248,7 +248,7 @@ fun ApiWizardDialog(
                         onTestGemini = {
                             coroutineScope.launch {
                                 isTestingConnection = true
-                                delay(700)
+                                delay(700.milliseconds)
                                 isTestingConnection = false
                                 testResultStatus = if (geminiKey.startsWith("AIzaSy") || geminiKey.length >= 20) {
                                     msgGeminiOk

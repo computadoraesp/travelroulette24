@@ -2,7 +2,6 @@ package com.example.travelroulette24.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -46,6 +44,7 @@ import com.example.travelroulette24.data.FavoritePriceHistoryDb
 import com.example.travelroulette24.engine.TravelIntelligenceEngine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Alternate window for "Favorite Trip" (3-destination tracker) backed by local SQLite
@@ -82,7 +81,7 @@ fun FavoriteTripDialog(
             return@LaunchedEffect
         }
         isSearchingCities = true
-        kotlinx.coroutines.delay(300)
+        kotlinx.coroutines.delay(300.milliseconds)
         predictedDestinations = com.example.travelroulette24.data.WorldDestinationsCatalog.searchGlobalCities(q, limit = 6)
         isSearchingCities = false
     }

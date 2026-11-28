@@ -202,7 +202,7 @@ internal fun RouletteConfigCard(
         ).joinToString(" + ")
     }
     val budgetActive = budget?.enabled == true
-    val budgetAmountDisplay = CurrencyHelper.convertAmount(budget?.maxPerTrip ?: 100.0, currencyRate).toInt()
+    val budgetAmountDisplay = CurrencyHelper.convertAmount(budget?.maxPerTrip ?: 100.0, currencyRate)
     val budgetSummary = if (budgetActive) {
         stringResource(R.string.budget_active_currency_format, currencySymbol, budgetAmountDisplay)
     } else {
@@ -424,7 +424,7 @@ internal fun QuickStrategyBar(
                 .testTag("quick_sort_strategy_row"),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(TravelViewModel.SortOption.values()) { option ->
+            items(TravelViewModel.SortOption.entries.toTypedArray()) { option ->
                 FilterChip(
                     selected = selectedSortOption == option,
                     onClick = { onSelectSortOption(option) },

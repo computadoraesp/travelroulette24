@@ -244,7 +244,7 @@ class TravelViewModel(
         _uiState.update {
             it.copy(
                 mode = newMode,
-                weekendMode = if (newMode == MODE_ROUND_TRIP) it.weekendMode else false
+                weekendMode = newMode == MODE_ROUND_TRIP && it.weekendMode
             )
         }
     }

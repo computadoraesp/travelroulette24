@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
@@ -54,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.travelroulette24.ui.theme.TravelRoulette24Theme
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 class SplashActivity : ComponentActivity() {
 
@@ -113,7 +113,7 @@ private fun SplashScreen(onFinished: () -> Unit) {
             targetValue = 1f,
             animationSpec = tween(durationMillis = 1800, easing = LinearEasing)
         )
-        delay(200)
+        delay(200.milliseconds)
         onFinished()
     }
 

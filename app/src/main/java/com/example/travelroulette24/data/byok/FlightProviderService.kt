@@ -68,7 +68,7 @@ internal class FlightProviderService(
                     stayMinHours = stayMinHours,
                     stayMaxHours = stayMaxHours
                 )
-                if (result != null && result.isNotEmpty()) {
+                if (!result.isNullOrEmpty()) {
                     quotaGovernor?.recordRequest("kiwi")
                     quotaGovernor?.putCachedOffers(cacheKey, result)
                     return result
@@ -92,7 +92,7 @@ internal class FlightProviderService(
                     originHubs = originHubs,
                     useProduction = credentials.amadeusUseProduction
                 )
-                if (result != null && result.isNotEmpty()) {
+                if (!result.isNullOrEmpty()) {
                     quotaGovernor?.recordRequest("amadeus")
                     quotaGovernor?.putCachedOffers(cacheKey, result)
                     return result
@@ -110,7 +110,7 @@ internal class FlightProviderService(
 
             if (canExecute) {
                 val result = fetchTravelPayoutsFlights(travelPayoutsToken, originHubs, mode)
-                if (result != null && result.isNotEmpty()) {
+                if (!result.isNullOrEmpty()) {
                     quotaGovernor?.recordRequest("travelpayouts")
                     quotaGovernor?.putCachedOffers(cacheKey, result)
                     return result
@@ -128,7 +128,7 @@ internal class FlightProviderService(
 
             if (canExecute) {
                 val result = fetchRapidApiFlights(rapidKey, originHubs)
-                if (result != null && result.isNotEmpty()) {
+                if (!result.isNullOrEmpty()) {
                     quotaGovernor?.recordRequest("rapidapi")
                     quotaGovernor?.putCachedOffers(cacheKey, result)
                     return result

@@ -39,7 +39,7 @@ internal class SurfaceTransportService(
     ): JsonArray? {
         if (!forceFresh) {
             val cached = quotaGovernor?.getCachedOffers(cacheKey)
-            if (cached != null && cached.isNotEmpty()) {
+            if (!cached.isNullOrEmpty()) {
                 return cached
             }
         }
@@ -55,7 +55,7 @@ internal class SurfaceTransportService(
 
             if (canExecute) {
                 val offers = fetchCustomApiOffers(provider, originHubs)
-                if (offers != null && offers.isNotEmpty()) {
+                if (!offers.isNullOrEmpty()) {
                     quotaGovernor?.recordRequest(quotaId)
                     quotaGovernor?.putCachedOffers(cacheKey, offers)
                     return offers

@@ -311,7 +311,7 @@ fun AnimatedRouletteWheel(
                     )
                 }
 
-                // Sector text / label ring overlay (static sectors representation)
+                // Sector text / label ring overlay (static sectors' representation)
                 if (sectors.isNotEmpty()) {
                     Box(
                         modifier = Modifier

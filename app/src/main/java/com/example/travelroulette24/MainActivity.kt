@@ -40,6 +40,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 class MainActivity : ComponentActivity() {
 
@@ -62,7 +63,7 @@ class MainActivity : ComponentActivity() {
         }
 
     private class SharedPrefsBudgetStorage(private val context: Context) : BudgetGuardian.BudgetStorage {
-        private val prefs = context.getSharedPreferences("travel_budget_prefs", Context.MODE_PRIVATE)
+        private val prefs = context.getSharedPreferences("travel_budget_prefs", MODE_PRIVATE)
         override fun load(): String? = prefs.getString("budget_json", null)
         override fun save(json: String) {
             prefs.edit { putString("budget_json", json) }
@@ -217,7 +218,7 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        val locationManager = getSystemService(Context.LOCATION_SERVICE) as? LocationManager
+        val locationManager = getSystemService(LOCATION_SERVICE) as? LocationManager
 
         // 1. Immediate best cached fix from Android native LocationManager (zero GMS dependency)
         try {
@@ -323,7 +324,7 @@ class MainActivity : ComponentActivity() {
 
         // 4. Universal fallback: if hardware GPS/Network providers haven't resolved within 2.2s, detect city via IP
         lifecycleScope.launch {
-            delay(2200L)
+            delay(2200L.milliseconds)
             if (!receivedRealFix) {
                 fetchApproximateOriginByIp()
             }

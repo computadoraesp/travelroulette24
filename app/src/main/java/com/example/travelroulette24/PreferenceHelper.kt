@@ -207,7 +207,7 @@ object PreferenceHelper {
     }
 
     fun isMinDistanceVetoEnabled(): Boolean =
-        if (::prefs.isInitialized) prefs.getBoolean(KEY_MIN_DISTANCE_VETO_ENABLED, false) else false
+        ::prefs.isInitialized && prefs.getBoolean(KEY_MIN_DISTANCE_VETO_ENABLED, false)
 
     fun setMinDistanceVetoEnabled(enabled: Boolean) {
         if (!::prefs.isInitialized) return
@@ -223,7 +223,7 @@ object PreferenceHelper {
     }
 
     fun isWeekendModeEnabled(): Boolean =
-        if (::prefs.isInitialized) prefs.getBoolean(KEY_WEEKEND_MODE_ENABLED, false) else false
+        ::prefs.isInitialized && prefs.getBoolean(KEY_WEEKEND_MODE_ENABLED, false)
 
     fun setWeekendModeEnabled(enabled: Boolean) {
         if (!::prefs.isInitialized) return

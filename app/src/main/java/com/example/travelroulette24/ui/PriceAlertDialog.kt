@@ -53,6 +53,7 @@ import com.example.travelroulette24.data.WorldDestinationsCatalog
 import com.example.travelroulette24.engine.TravelIntelligenceEngine
 import com.example.travelroulette24.utils.CurrencyHelper
 import com.example.travelroulette24.workers.DealAlertScheduler
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -121,7 +122,7 @@ fun PriceAlertDialog(
             return@LaunchedEffect
         }
         isSearchingCities = true
-        kotlinx.coroutines.delay(300)
+        kotlinx.coroutines.delay(300.milliseconds)
         predictedDestinations = WorldDestinationsCatalog.searchGlobalCities(q, limit = 6)
         isSearchingCities = false
     }
