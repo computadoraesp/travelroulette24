@@ -25,7 +25,7 @@ import java.time.format.DateTimeFormatter
  */
 internal class SurfaceTransportService(
     private val credentials: ApiCredentialsManager,
-    private val quotaGovernor: ApiQuotaGovernor? = null
+    private val quotaGovernor: ApiQuotaGovernor? = null,
 ) {
     private val httpClient = ByokHttpClient.client
     private val json = ByokHttpClient.json
@@ -35,7 +35,7 @@ internal class SurfaceTransportService(
         quotaPrefix: String,
         cacheKey: String,
         originHubs: List<String>,
-        forceFresh: Boolean = false
+        forceFresh: Boolean = false,
     ): JsonArray? {
         if (!forceFresh) {
             val cached = quotaGovernor?.getCachedOffers(cacheKey)
@@ -50,7 +50,7 @@ internal class SurfaceTransportService(
             val canExecute = quotaGovernor?.canExecuteRequest(
                 provider = quotaId,
                 isPaidTier = provider.isPaidTier,
-                customDailyLimit = provider.dailyLimit
+                customDailyLimit = provider.dailyLimit,
             ) ?: true
 
             if (canExecute) {
@@ -67,7 +67,7 @@ internal class SurfaceTransportService(
 
     fun fetchCustomApiOffers(
         provider: CustomTravelProvider,
-        originHubs: List<String>
+        originHubs: List<String>,
     ): JsonArray? {
         val origin = originHubs.firstOrNull() ?: "MAD"
         val request = buildAuthorizedRequest(
@@ -75,13 +75,13 @@ internal class SurfaceTransportService(
             authHeader = provider.authHeader,
             apiKey = provider.apiKey,
             mode = provider.mode,
-            origin = origin
+            origin = origin,
         )
 
         return try {
             httpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return null
-                val body = response.body?.string() ?: return null
+                val body = response.body.string()
                 val element = json.parseToJsonElement(body)
                 parseCustomOffers(element, provider.mode, provider.name, origin)
             }
@@ -95,7 +95,7 @@ internal class SurfaceTransportService(
         authHeader: String,
         apiKey: String,
         mode: String = "flight",
-        testOrigin: String = "MAD"
+        testOrigin: String = "MAD",
     ): Pair<Boolean, String> = withContext(Dispatchers.IO) {
         if (endpointUrl.isBlank()) {
             return@withContext false to "Endpoint URL cannot be empty"
@@ -106,13 +106,13 @@ internal class SurfaceTransportService(
             authHeader = authHeader,
             apiKey = apiKey,
             mode = mode,
-            origin = testOrigin
+            origin = testOrigin,
         )
 
         try {
             httpClient.newCall(request).execute().use { response ->
                 val code = response.code
-                val body = response.body?.string().orEmpty()
+                val body = response.body.string()
 
                 if (response.isSuccessful) {
                     val element = try { json.parseToJsonElement(body) } catch (_: Exception) { null }
@@ -153,7 +153,7 @@ internal class SurfaceTransportService(
         return try {
             httpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return null
-                val body = response.body?.string() ?: return null
+                val body = response.body.string()
                 val root = json.parseToJsonElement(body).jsonObject
                 val journeys = root["journeys"]?.jsonArray ?: return null
 
@@ -172,7 +172,7 @@ internal class SurfaceTransportService(
                             put("deepLink", JsonPrimitive("https://www.sncf-connect.com/?provider=Navitia"))
                             put("mode", JsonPrimitive("train"))
                             put("isEstimatedPrice", JsonPrimitive(true))
-                        }
+                        },
                     )
                 }
                 if (results.isNotEmpty()) JsonArray(results) else null
@@ -186,7 +186,7 @@ internal class SurfaceTransportService(
         originCity: String,
         originHubs: List<String>,
         mode: String,
-        stayMinHours: Int
+        stayMinHours: Int,
     ): JsonArray? {
         val searchQuery = originCity.ifBlank { originHubs.firstOrNull() ?: return null }
         val originLabel = originHubs.firstOrNull { it.length > 3 } ?: originHubs.firstOrNull() ?: searchQuery
@@ -196,7 +196,7 @@ internal class SurfaceTransportService(
             val locReq = Request.Builder().url(locUrl).build()
             val stationId = httpClient.newCall(locReq).execute().use { locRes ->
                 if (!locRes.isSuccessful) return null
-                val locBody = locRes.body?.string() ?: return null
+                val locBody = locRes.body.string()
                 val locArr = json.parseToJsonElement(locBody).jsonArray
                 locArr.firstOrNull()?.jsonObject?.get("id")?.jsonPrimitive?.content ?: return null
             }
@@ -205,7 +205,7 @@ internal class SurfaceTransportService(
             val depReq = Request.Builder().url(depUrl).build()
             val departures = httpClient.newCall(depReq).execute().use { depRes ->
                 if (!depRes.isSuccessful) return null
-                val depBody = depRes.body?.string() ?: return null
+                val depBody = depRes.body.string()
                 val depRoot = json.parseToJsonElement(depBody).jsonObject
                 depRoot["departures"]?.jsonArray ?: return null
             }
@@ -255,7 +255,7 @@ internal class SurfaceTransportService(
                         put("deepLink", JsonPrimitive(deepLink))
                         put("mode", JsonPrimitive("train"))
                         put("isEstimatedPrice", JsonPrimitive(true))
-                    }
+                    },
                 )
             }
 
@@ -270,7 +270,7 @@ internal class SurfaceTransportService(
         authHeader: String,
         apiKey: String,
         mode: String,
-        origin: String
+        origin: String,
     ): Request {
         val separator = if (endpointUrl.contains("?")) "&" else "?"
         val fullUrl = "$endpointUrl${separator}origin=${ByokHttpClient.encodeParam(origin)}&mode=${ByokHttpClient.encodeParam(mode)}"
@@ -293,7 +293,7 @@ internal class SurfaceTransportService(
         rootElement: JsonElement,
         defaultMode: String,
         providerName: String,
-        defaultOrigin: String
+        defaultOrigin: String,
     ): JsonArray? {
         val itemsArray = when (rootElement) {
             is JsonArray -> rootElement
@@ -314,7 +314,7 @@ internal class SurfaceTransportService(
         val now = Instant.now()
 
         for ((idx, item) in itemsArray.withIndex()) {
-            val obj = item as? JsonObject ?: continue
+            val obj = (item as? JsonObject) ?: continue
 
             val origin = obj["originHub"]?.jsonPrimitive?.content
                 ?: obj["origin"]?.jsonPrimitive?.content
@@ -337,7 +337,7 @@ internal class SurfaceTransportService(
             val departureStr = obj["departureTime"]?.jsonPrimitive?.content
                 ?: obj["departure"]?.jsonPrimitive?.content
                 ?: obj["depart_at"]?.jsonPrimitive?.content
-                ?: now.plusSeconds(3600L * (2 + idx * 2)).toString()
+                ?: now.plusSeconds(3600L * (2 + (idx * 2))).toString()
 
             val returnStr = obj["returnTime"]?.jsonPrimitive?.content
                 ?: obj["return"]?.jsonPrimitive?.content
@@ -366,7 +366,7 @@ internal class SurfaceTransportService(
                     put("checkInOnline", JsonPrimitive(checkIn))
                     put("deepLink", JsonPrimitive(deepLink))
                     put("mode", JsonPrimitive(mode))
-                }
+                },
             )
         }
 

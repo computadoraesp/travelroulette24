@@ -34,7 +34,7 @@ import java.util.Locale
  */
 internal class DestinationEnrichmentService(
     private val credentials: ApiCredentialsManager,
-    private val quotaGovernor: ApiQuotaGovernor? = null
+    private val quotaGovernor: ApiQuotaGovernor? = null,
 ) {
     private val httpClient = ByokHttpClient.client
     private val json = ByokHttpClient.json
@@ -53,13 +53,13 @@ internal class DestinationEnrichmentService(
         val cacheKey = cityName.trim().lowercase(Locale.US)
         val now = System.currentTimeMillis()
         attractionsCache[cacheKey]?.let { (ts, cached) ->
-            if (now - ts < 60 * 60 * 1000L) return@withContext cached
+            if ((now - ts) < 60 * 60 * 1000L) return@withContext cached
         }
 
         val canExecute = quotaGovernor?.canExecuteRequest(
             provider = "opentripmap",
             isPaidTier = false,
-            monthlyQuota = 1000
+            monthlyQuota = 1000,
         ) ?: true
         if (!canExecute) return@withContext emptyList()
 
@@ -69,7 +69,7 @@ internal class DestinationEnrichmentService(
         try {
             val (lat, lon) = httpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return@withContext emptyList()
-                val body = response.body?.string() ?: return@withContext emptyList()
+                val body = response.body.string()
                 val root = json.parseToJsonElement(body).jsonObject
                 val parsedLat = root["lat"]?.jsonPrimitive?.doubleOrNull ?: return@withContext emptyList()
                 val parsedLon = root["lon"]?.jsonPrimitive?.doubleOrNull ?: return@withContext emptyList()
@@ -79,9 +79,12 @@ internal class DestinationEnrichmentService(
             val radiusUrl = "https://api.opentripmap.com/0.1/en/places/radius?radius=8000&lon=$lon&lat=$lat&rate=3&limit=4&format=json&apikey=$key"
             httpClient.newCall(Request.Builder().url(radiusUrl).build()).execute().use { radiusResponse ->
                 if (!radiusResponse.isSuccessful) return@withContext emptyList()
-                val radiusBody = radiusResponse.body?.string() ?: return@withContext emptyList()
+                val radiusBody = radiusResponse.body.string()
                 val places = json.parseToJsonElement(radiusBody).jsonArray
-                val names = places.mapNotNull { it.jsonObject["name"]?.jsonPrimitive?.content?.takeIf { n -> n.isNotBlank() } }.distinct()
+                val names = places.asSequence()
+                    .mapNotNull { it.jsonObject["name"]?.jsonPrimitive?.content?.takeIf { n -> n.isNotBlank() } }
+                    .distinct()
+                    .toList()
                 quotaGovernor?.recordRequest("opentripmap")
                 attractionsCache[cacheKey] = now to names
                 names
@@ -95,7 +98,7 @@ internal class DestinationEnrichmentService(
         val cacheKey = "${String.format(Locale.US, "%.2f", latitude)}_${String.format(Locale.US, "%.2f", longitude)}"
         val now = System.currentTimeMillis()
         weatherCache[cacheKey]?.let { (ts, cached) ->
-            if (now - ts < 30 * 60 * 1000L) return@withContext cached
+            if ((now - ts) < 30 * 60 * 1000L) return@withContext cached
         }
 
         val url = String.format(
@@ -108,7 +111,7 @@ internal class DestinationEnrichmentService(
         try {
             httpClient.newCall(Request.Builder().url(url).build()).execute().use { response ->
                 if (!response.isSuccessful) return@withContext null
-                val body = response.body?.string() ?: return@withContext null
+                val body = response.body.string()
                 val root = json.parseToJsonElement(body).jsonObject
                 val current = root["current"]?.jsonObject ?: return@withContext null
                 val tempC = current["temperature_2m"]?.jsonPrimitive?.doubleOrNull?.toInt() ?: return@withContext null
@@ -129,7 +132,7 @@ internal class DestinationEnrichmentService(
 
         val now = System.currentTimeMillis()
         currencyRateCache[code]?.let { (ts, rate) ->
-            if (now - ts < 120 * 60 * 1000L) return@withContext rate
+            if ((now - ts) < 120 * 60 * 1000L) return@withContext rate
         }
 
         val key = credentials.exchangeRateKey
@@ -142,7 +145,7 @@ internal class DestinationEnrichmentService(
         try {
             httpClient.newCall(Request.Builder().url(url).build()).execute().use { response ->
                 if (!response.isSuccessful) return@withContext CurrencyHelper.fallbackRateFromEur(code)
-                val body = response.body?.string() ?: return@withContext CurrencyHelper.fallbackRateFromEur(code)
+                val body = response.body.string()
                 val root = json.parseToJsonElement(body).jsonObject
                 val ratesObj = root["conversion_rates"]?.jsonObject ?: root["rates"]?.jsonObject
                 val rate = ratesObj?.get(code)?.jsonPrimitive?.doubleOrNull
@@ -159,7 +162,7 @@ internal class DestinationEnrichmentService(
         cityName: String,
         mode: String,
         stayHours: Int,
-        budgetFormatted: String
+        budgetFormatted: String,
     ): String? = withContext(Dispatchers.IO) {
         val key = credentials.geminiApiKey
         if (key.isBlank() || cityName.isBlank()) return@withContext null
@@ -168,13 +171,13 @@ internal class DestinationEnrichmentService(
         val cacheKey = "${cityName.trim().lowercase(Locale.US)}_${mode.lowercase(Locale.US)}_${stayHours}_${lang.lowercase(Locale.US)}"
         val now = System.currentTimeMillis()
         itineraryCache[cacheKey]?.let { (ts, cached) ->
-            if (now - ts < 60 * 60 * 1000L) return@withContext cached
+            if ((now - ts) < 60 * 60 * 1000L) return@withContext cached
         }
 
         val canExecute = quotaGovernor?.canExecuteRequest(
             provider = "gemini",
             isPaidTier = false,
-            monthlyQuota = 1500
+            monthlyQuota = 1500,
         ) ?: true
         if (!canExecute) return@withContext null
 
@@ -209,7 +212,7 @@ internal class DestinationEnrichmentService(
         try {
             httpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return@withContext null
-                val body = response.body?.string() ?: return@withContext null
+                val body = response.body.string()
                 val root = json.parseToJsonElement(body).jsonObject
                 val candidates = root["candidates"]?.jsonArray ?: return@withContext null
                 val first = candidates.firstOrNull()?.jsonObject ?: return@withContext null
@@ -229,7 +232,7 @@ internal class DestinationEnrichmentService(
 
     suspend fun fetchLiveFlightStatus(
         originHub: String,
-        destHub: String
+        destHub: String,
     ): ByokTravelService.LiveFlightRadarStatus? = withContext(Dispatchers.IO) {
         val key = credentials.aviationStackKey
         if (key.isBlank()) return@withContext null
@@ -241,13 +244,13 @@ internal class DestinationEnrichmentService(
         val cacheKey = "${depIata}_$arrIata"
         val now = System.currentTimeMillis()
         flightRadarCache[cacheKey]?.let { (ts, cached) ->
-            if (now - ts < 30 * 60 * 1000L) return@withContext cached
+            if ((now - ts) < 30 * 60 * 1000L) return@withContext cached
         }
 
         val canExecute = quotaGovernor?.canExecuteRequest(
             provider = "aviationstack",
             isPaidTier = false,
-            monthlyQuota = 500
+            monthlyQuota = 500,
         ) ?: true
         if (!canExecute) return@withContext null
 
@@ -257,7 +260,7 @@ internal class DestinationEnrichmentService(
         try {
             httpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return@withContext null
-                val body = response.body?.string() ?: return@withContext null
+                val body = response.body.string()
                 val root = json.parseToJsonElement(body).jsonObject
                 val first = root["data"]?.jsonArray?.firstOrNull()?.jsonObject ?: return@withContext null
 
@@ -278,7 +281,7 @@ internal class DestinationEnrichmentService(
                     status = status,
                     terminal = terminal,
                     gate = gate,
-                    delayMinutes = delay
+                    delayMinutes = delay,
                 )
                 quotaGovernor?.recordRequest("aviationstack")
                 flightRadarCache[cacheKey] = now to radar
@@ -296,13 +299,13 @@ internal class DestinationEnrichmentService(
         val cacheKey = cityName.trim().lowercase(Locale.US)
         val now = System.currentTimeMillis()
         photoCache[cacheKey]?.let { (ts, cachedBmp) ->
-            if (now - ts < 60 * 60 * 1000L) return@withContext cachedBmp
+            if ((now - ts) < 60 * 60 * 1000L) return@withContext cachedBmp
         }
 
         val canExecute = quotaGovernor?.canExecuteRequest(
             provider = "unsplash",
             isPaidTier = false,
-            monthlyQuota = 1500
+            monthlyQuota = 1500,
         ) ?: true
         if (!canExecute) return@withContext null
 
@@ -315,7 +318,7 @@ internal class DestinationEnrichmentService(
         try {
             val imgUrl = httpClient.newCall(searchReq).execute().use { response ->
                 if (!response.isSuccessful) return@withContext null
-                val body = response.body?.string() ?: return@withContext null
+                val body = response.body.string()
                 val root = json.parseToJsonElement(body).jsonObject
                 val first = root["results"]?.jsonArray?.firstOrNull()?.jsonObject ?: return@withContext null
                 val urls = first["urls"]?.jsonObject ?: return@withContext null
@@ -326,7 +329,7 @@ internal class DestinationEnrichmentService(
 
             httpClient.newCall(Request.Builder().url(imgUrl).build()).execute().use { imgRes ->
                 if (!imgRes.isSuccessful) return@withContext null
-                val bytes = imgRes.body?.bytes() ?: return@withContext null
+                val bytes = imgRes.body.bytes()
                 val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return@withContext null
 
                 quotaGovernor?.recordRequest("unsplash")

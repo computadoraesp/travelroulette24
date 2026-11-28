@@ -35,7 +35,7 @@ object DemoTravelDataSource {
         // Antarctica & Sub-Antarctic Gateways
         "USH", "PUQ", "TNM", "MCM", "PMC",
         // Asia, Middle East, Africa & Oceania
-        "HND", "ICN", "DXB", "CMN", "RAK", "CPT", "SYD", "AKL"
+        "HND", "ICN", "DXB", "CMN", "RAK", "CPT", "SYD", "AKL",
     )
 
     private val globalTrainPool = listOf(
@@ -69,11 +69,11 @@ object DemoTravelDataSource {
         val weekendWindow = if (weekendMode) WeekendModeHelper.resolveWeekendWindow(now, zoneId) else null
 
         for (origin in originHubs) {
-            val isTrainOrigin = origin in trainOrigins ||
+            val isTrainOrigin = (origin in trainOrigins) ||
                 origin.contains("Stn", ignoreCase = true) ||
                 origin.contains("Estaci", ignoreCase = true) ||
                 origin.contains("Station", ignoreCase = true)
-            val isPortOrigin = origin in portOrigins ||
+            val isPortOrigin = (origin in portOrigins) ||
                 origin.contains("Port", ignoreCase = true) ||
                 origin.contains("Puerto", ignoreCase = true)
 
@@ -209,10 +209,10 @@ object DemoTravelDataSource {
             HubCoordinates.calculateDistanceKmOrNull(originCoords.first, originCoords.second, dest) ?: Int.MAX_VALUE
         }
         val regional = sortedByDist.take(10)
-        val mediumAndLong = sortedByDist.drop(10).filterIndexed { index, dest ->
+        val mediumAndLong = sortedByDist.asSequence().drop(10).filterIndexed { index, dest ->
             dest in setOf("USH", "PUQ", "TNM", "EZE", "BOG", "MEX", "JFK", "MAD", "CDG", "LHR", "HND") ||
                 index % 2 == 0
-        }.take(14)
+        }.take(14).toList()
         return (regional + mediumAndLong).distinct()
     }
 

@@ -54,8 +54,7 @@ object BudgetGuardian {
      * 'isBudgetFriendly' flag in the engine.
      */
     fun fitsBudget(budget: Budget?, price: Double, isRoundTrip: Boolean): Boolean {
-        if (budget == null) return true
-        return if (isRoundTrip) {
+        return budget == null || if (isRoundTrip) {
             budget.maxPerRoundTrip?.let { price <= it } ?: budget.maxPerTrip?.let { price <= it } ?: true
         } else {
             val limit = budget.maxPerTrip ?: budget.maxChainStep

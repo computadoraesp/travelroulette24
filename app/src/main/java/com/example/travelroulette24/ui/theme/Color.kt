@@ -1,6 +1,9 @@
 package com.example.travelroulette24.ui.theme
 
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+
+val LocalIsColorblindMode = staticCompositionLocalOf { false }
 
 val OceanPrimary = Color(0xFF0F52BA)
 val OceanOnPrimary = Color(0xFFFFFFFF)

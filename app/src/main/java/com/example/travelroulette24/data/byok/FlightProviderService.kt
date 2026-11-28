@@ -29,7 +29,7 @@ import java.util.Locale
  */
 internal class FlightProviderService(
     private val credentials: ApiCredentialsManager,
-    private val quotaGovernor: ApiQuotaGovernor? = null
+    private val quotaGovernor: ApiQuotaGovernor? = null,
 ) {
     private val httpClient = ByokHttpClient.client
     private val json = ByokHttpClient.json
@@ -45,7 +45,7 @@ internal class FlightProviderService(
         forceFresh: Boolean = false,
         mode: String = "one_way",
         stayMinHours: Int = 24,
-        stayMaxHours: Int = 72
+        stayMaxHours: Int = 72,
     ): JsonArray? {
         if (!forceFresh) {
             quotaGovernor?.getCachedOffers(cacheKey)?.takeIf { it.isNotEmpty() }?.let { return it }
@@ -56,7 +56,7 @@ internal class FlightProviderService(
             val canExecute = quotaGovernor?.canExecuteRequest(
                 provider = "kiwi",
                 isPaidTier = credentials.kiwiIsPaidTier,
-                monthlyQuota = 2000
+                monthlyQuota = 2000,
             ) ?: true
 
             if (canExecute) {
@@ -66,7 +66,7 @@ internal class FlightProviderService(
                     departureWindowHours = departureWindowHours,
                     mode = mode,
                     stayMinHours = stayMinHours,
-                    stayMaxHours = stayMaxHours
+                    stayMaxHours = stayMaxHours,
                 )
                 if (!result.isNullOrEmpty()) {
                     quotaGovernor?.recordRequest("kiwi")
@@ -82,7 +82,7 @@ internal class FlightProviderService(
             val canExecute = quotaGovernor?.canExecuteRequest(
                 provider = "amadeus",
                 isPaidTier = credentials.amadeusIsPaidTier,
-                monthlyQuota = 2000
+                monthlyQuota = 2000,
             ) ?: true
 
             if (canExecute) {
@@ -90,7 +90,7 @@ internal class FlightProviderService(
                     apiKey = amadeusKey,
                     apiSecret = amadeusSecret,
                     originHubs = originHubs,
-                    useProduction = credentials.amadeusUseProduction
+                    useProduction = credentials.amadeusUseProduction,
                 )
                 if (!result.isNullOrEmpty()) {
                     quotaGovernor?.recordRequest("amadeus")
@@ -105,7 +105,7 @@ internal class FlightProviderService(
             val canExecute = quotaGovernor?.canExecuteRequest(
                 provider = "travelpayouts",
                 isPaidTier = false,
-                monthlyQuota = 2000
+                monthlyQuota = 2000,
             ) ?: true
 
             if (canExecute) {
@@ -123,7 +123,7 @@ internal class FlightProviderService(
             val canExecute = quotaGovernor?.canExecuteRequest(
                 provider = "rapidapi",
                 isPaidTier = false,
-                monthlyQuota = 500
+                monthlyQuota = 500,
             ) ?: true
 
             if (canExecute) {
@@ -143,7 +143,7 @@ internal class FlightProviderService(
         apiKey: String,
         apiSecret: String,
         originHubs: List<String>,
-        useProduction: Boolean
+        useProduction: Boolean,
     ): JsonArray? {
         val baseHost = if (useProduction) "https://api.amadeus.com" else "https://test.api.amadeus.com"
         val token = getOrRefreshAmadeusToken(apiKey, apiSecret, baseHost) ?: return null
@@ -158,7 +158,7 @@ internal class FlightProviderService(
         return try {
             httpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return null
-                val body = response.body?.string() ?: return null
+                val body = response.body.string()
                 val root = json.parseToJsonElement(body).jsonObject
                 val data = root["data"]?.jsonArray ?: return null
 
@@ -206,7 +206,7 @@ internal class FlightProviderService(
     private fun fetchTravelPayoutsFlights(
         token: String,
         originHubs: List<String>,
-        mode: String = "one_way"
+        mode: String = "one_way",
     ): JsonArray? {
         val origin = originHubs.firstOrNull { it.length == 3 } ?: "MAD"
         val isOneWay = mode != "round_trip"
@@ -216,7 +216,7 @@ internal class FlightProviderService(
         return try {
             httpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return null
-                val body = response.body?.string() ?: return null
+                val body = response.body.string()
                 val root = json.parseToJsonElement(body).jsonObject
                 val data = root["data"]?.jsonArray ?: return null
 
@@ -247,7 +247,7 @@ internal class FlightProviderService(
                     } else if (linkPath.isNotBlank()) {
                         "https://www.aviasales.com$linkPath"
                     } else {
-                        "https://www.aviasales.com/search/${from}${to}1?provider=TravelPayouts"
+                        "https://www.aviasales.com/search/$from${to}1?provider=TravelPayouts"
                     }
 
                     results.add(
@@ -280,7 +280,7 @@ internal class FlightProviderService(
         departureWindowHours: Int = 24,
         mode: String = "one_way",
         stayMinHours: Int = 24,
-        stayMaxHours: Int = 72
+        stayMaxHours: Int = 72,
     ): JsonArray? {
         val origin = originHubs.firstOrNull { it.length == 3 } ?: "CDG"
         val dateFmt = DateTimeFormatter.ofPattern("dd/MM/yyyy")
@@ -303,7 +303,7 @@ internal class FlightProviderService(
         return try {
             httpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return null
-                val body = response.body?.string() ?: return null
+                val body = response.body.string()
                 val root = json.parseToJsonElement(body).jsonObject
                 val data = root["data"]?.jsonArray ?: return null
 
@@ -376,9 +376,9 @@ internal class FlightProviderService(
         return try {
             httpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return null
-                val body = response.body?.string() ?: return null
+                val body = response.body.string()
                 val root = json.parseToJsonElement(body).jsonObject
-                val dataObj = root["data"] as? JsonObject ?: return null
+                val dataObj = (root["data"] as? JsonObject) ?: return null
                 val rawResults = dataObj["everywhereDestination"]?.jsonObject?.get("results")?.jsonArray
                     ?: dataObj["results"]?.jsonArray
                     ?: return null
@@ -414,7 +414,7 @@ internal class FlightProviderService(
                             put("checkInOnline", JsonPrimitive(true))
                             put("deepLink", JsonPrimitive(deepLink))
                             put("mode", JsonPrimitive("flight"))
-                        }
+                        },
                     )
                 }
                 if (results.isNotEmpty()) JsonArray(results) else null
@@ -444,7 +444,7 @@ internal class FlightProviderService(
         return try {
             httpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return null
-                val body = response.body?.string() ?: return null
+                val body = response.body.string()
                 val obj = json.parseToJsonElement(body).jsonObject
                 val token = obj["access_token"]?.jsonPrimitive?.content ?: return null
                 val expiresIn = obj["expires_in"]?.jsonPrimitive?.longOrNull ?: 1799L

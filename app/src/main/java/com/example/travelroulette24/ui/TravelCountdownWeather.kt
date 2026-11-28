@@ -35,14 +35,6 @@ import java.time.Duration
 import java.time.Instant
 import kotlin.time.Duration.Companion.milliseconds
 
-data class DestinationWeather(
-    val tempC: Int,
-    val icon: String,
-    val condition: String,
-    val isLive: Boolean = false,
-    @param:StringRes val conditionRes: Int? = null
-)
-
 /**
  * Live departure countdown widget. Ticks every second and visually changes color
  * when the flight/transport departure is imminent (<2 hours).

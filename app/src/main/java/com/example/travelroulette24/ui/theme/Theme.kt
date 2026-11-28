@@ -14,8 +14,6 @@ import androidx.compose.ui.platform.LocalContext
 
 import androidx.compose.ui.graphics.Color
 
-val LocalIsColorblindMode = staticCompositionLocalOf { false }
-
 private val DarkColorScheme = darkColorScheme(
     primary = OceanPrimaryContainer,
     onPrimary = OceanOnPrimaryContainer,

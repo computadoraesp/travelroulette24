@@ -60,13 +60,13 @@ internal fun WinningHeaderBar(
     isDesired: Boolean,
     onToggleDesired: (() -> Unit)?,
     isSaved: Boolean,
-    onToggleSave: (() -> Unit)?
+    onToggleSave: (() -> Unit)?,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
                 modifier = Modifier
@@ -77,7 +77,7 @@ internal fun WinningHeaderBar(
                         Brush.horizontalGradient(
                             colors = listOf(
                                 MaterialTheme.colorScheme.secondaryContainer,
-                                MaterialTheme.colorScheme.tertiaryContainer
+                                MaterialTheme.colorScheme.tertiaryContainer,
                             )
                         )
                     )
@@ -300,7 +300,7 @@ internal fun HistoricalPriceComparisonBar(
     if (currentUnitPriceEur <= 0.0) return
 
     val isColorblind = LocalIsColorblindMode.current
-    val isAtRecordLow = isEngineOpportunity || currentUnitPriceEur <= effectiveLow * 1.02
+    val isAtRecordLow = isEngineOpportunity || (currentUnitPriceEur <= effectiveLow * 1.02)
     val pctAboveLow = (((currentUnitPriceEur - effectiveLow) / effectiveLow) * 100.0)
         .coerceAtLeast(0.0)
         .roundToInt()
@@ -406,8 +406,8 @@ internal fun HistoricalPriceComparisonBar(
  */
 @Composable
 internal fun CelebrationConfettiCanvas(
-    celebrationKey: String = "",
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    celebrationKey: String = ""
 ) {
     val progress = remember { Animatable(0f) }
     LaunchedEffect(celebrationKey) {
@@ -443,7 +443,7 @@ internal fun CelebrationConfettiCanvas(
         List(22) { i ->
             ConfettiParticle(
                 xRatio = ((i * 37) % 100) / 100f,
-                speed = 0.65f + ((i * 13) % 10) / 18f,
+                speed = 0.65f + (((i * 13) % 10) / 18f),
                 size = 4f + (i % 4) * 1.8f,
                 colorIndex = i % confettiColors.size,
                 isStar = i % 3 == 0
@@ -459,22 +459,22 @@ internal fun CelebrationConfettiCanvas(
         val w = size.width
         val h = size.height
 
-        particles.forEach { p ->
-            val currentY = ((t * p.speed + p.xRatio * 0.35f) % 1f) * h
-            val currentX = (p.xRatio * w) + (sin((t * 2.5 * Math.PI + p.speed).toFloat()) * 14.dp.toPx())
-            val color = confettiColors[p.colorIndex].copy(alpha = fade)
+        particles.forEach { (xRatio, speed, particleSize, colorIndex, isStar) ->
+            val currentY = (((t * speed + xRatio * 0.35f) % 1f) * h)
+            val currentX = (xRatio * w) + (sin((t * 2.5 * Math.PI + speed).toFloat()) * 14.dp.toPx())
+            val color = confettiColors[colorIndex].copy(alpha = fade)
 
-            if (p.isStar) {
+            if (isStar) {
                 drawCircle(
                     color = color,
-                    radius = p.size.dp.toPx() / 2f,
+                    radius = particleSize.dp.toPx() / 2f,
                     center = Offset(currentX, currentY)
                 )
             } else {
                 drawRoundRect(
                     color = color,
                     topLeft = Offset(currentX, currentY),
-                    size = Size(p.size.dp.toPx(), (p.size * 1.8f).dp.toPx()),
+                    size = Size(particleSize.dp.toPx(), (particleSize * 1.8f).dp.toPx()),
                     cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx())
                 )
             }
