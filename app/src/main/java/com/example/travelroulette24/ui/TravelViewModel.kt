@@ -76,10 +76,8 @@ class TravelViewModel(
     data class UiState(
         val isLoading: Boolean = false,
         val isRealMode: Boolean = false,
-        val dataOrigin: TravelRepository.DataSourceOrigin = TravelRepository.DataSourceOrigin.DEMO_SIMULATION,
         val originCity: String? = null,
         val results: List<TravelIntelligenceEngine.ResultItem> = emptyList(),
-        val alerts: List<String> = emptyList(),
         val error: String? = null,
         val budget: BudgetGuardian.Budget? = null,
         val mode: String = MODE_ONE_WAY,
@@ -365,7 +363,12 @@ class TravelViewModel(
     ) {
         val currentOrigin = _uiState.value.originCity ?: fallbackOrigin
         val updatedHistory = _uiState.value.chainHistory + currentOrigin
-        _uiState.update { it.copy(chainHistory = updatedHistory) }
+        _uiState.update {
+            it.copy(
+                originCity = destinationCity,
+                chainHistory = updatedHistory
+            )
+        }
         loadTop20WithCoordinates(
             latitude = destinationLat,
             longitude = destinationLon,
@@ -420,7 +423,6 @@ class TravelViewModel(
                 weekendMode = activeWeekendMode,
                 isWeekendModeAvailable = weekendAvailable,
                 results = emptyList(),
-                alerts = emptyList(),
                 winningLiveWeather = null,
                 winningAttractions = emptyList(),
                 winningItinerary = null,
@@ -479,17 +481,13 @@ class TravelViewModel(
                     minDistanceKm = _uiState.value.minDistanceKm
                 )
                 val sortedResults = sortItems(vetoEval.filteredResults, _uiState.value.sortOption)
-                val currencySymbol = CurrencyHelper.symbolFor(activeCurrency)
-                val alerts = sortedResults.mapNotNull { repository.budgetAlertFor(it, budget, currencySymbol) }
 
                 _uiState.update {
                     it.copy(
                         isLoading = false,
                         isRealMode = activeReal,
-                        dataOrigin = repository.lastOrigin,
                         originCity = output.originCity,
                         results = sortedResults,
-                        alerts = alerts,
                         budget = budget,
                         hasHistoricalCoverageForMinKm = vetoEval.hasHistoricalCoverage,
                         historicalLowByHub = updatedHistory

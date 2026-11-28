@@ -41,13 +41,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.travelroulette24.R
 
-data class LuggageCategory(
+private data class LuggageCategory(
     val titleRes: Int,
     val icon: String,
     val itemResList: List<Int>
 )
 
-val EXPRESS_LUGGAGE_CATEGORIES_RES = listOf(
+private val EXPRESS_LUGGAGE_CATEGORIES_RES = listOf(
     LuggageCategory(
         titleRes = R.string.luggage_cat_docs,
         icon = "🛂",

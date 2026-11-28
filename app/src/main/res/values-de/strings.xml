@@ -169,7 +169,6 @@
     <string name="gps_auto">Automatisches GPS</string>
     <string name="chain_history_format">Reisekette: %1$s</string>
     <string name="roulette_config_title">Roulette-Konfiguration</string>
-    <string name="badge_leave_tomorrow">⚡ Wir reisen morgen ab</string>
     <string name="chip_mode_one_way">✈️ Hinflug (Verkettung)</string>
     <string name="chip_mode_round_trip">🔄 Hin- und Rückfahrt</string>
     <string name="stay_desired_format">Gewünschter Aufenthalt: %1$dh bis %2$dh</string>
@@ -292,9 +291,6 @@
     <string name="settings_quota_custom_api">Eigene API</string>
     <string name="settings_clear_cache_btn">🔄 Angebots-Cache leeren</string>
     <string name="settings_cache_cleared">✓ Cache geleert</string>
-    <string name="settings_currency_eur">€ Euro</string>
-    <string name="settings_currency_usd">$ Dollar</string>
-    <string name="settings_currency_gbp">£ Pfund</string>
     <string name="settings_footer_line1">TravelRoulette24 • BYOK-Architektur mit Quoten-Schutz</string>
     <string name="settings_footer_line2">Spontane Trips in unter 24 Stunden</string>
     <string name="settings_plan_free">🟢 Kostenlos (Sicheres Limit)</string>
@@ -417,15 +413,12 @@
     <string name="weather_cond_sunny">Sonnig</string>
     <string name="weather_cond_pleasant">Angenehm</string>
     <string name="weather_cond_cloudy_mild">Leicht bewölkt</string>
-    <string name="weather_cond_light_rain">Leichter Regen</string>
     <string name="weather_cond_cool_cloudy">Kühl &amp; bewölkt</string>
     <string name="weather_cond_cool_clear">Kühl &amp; heiter</string>
     <string name="weather_cond_sea_breeze">Meeresbrise &amp; Wolken</string>
     <string name="weather_cond_mild_breeze">Mild mit Brise</string>
     <string name="weather_cond_cool_rain">Kühl &amp; regnerisch</string>
     <string name="weather_cond_mild">Mild</string>
-    <string name="weather_cond_cool_dry">Kühl &amp; trocken</string>
-    <string name="weather_cond_sunny_breeze">Sonnig &amp; windig</string>
     <string name="quota_reset_btn">Zurücksetzen</string>
     <string name="quota_reset_done">✅ Kontingentzähler zurückgesetzt</string>
     <string name="custom_field_notes">Anbieter-Notizen (optional)</string>
@@ -579,4 +572,6 @@
     <string name="tutorial_step5_title">Demo-Modus vs. Live-Modus</string>
     <string name="tutorial_step5_body">Teste alles kostenlos im Demo-Modus oder wechsle in den Live-Modus mit öffentlichen Feeds, Amadeus, Kiwi, eigener API und Gemini.</string>
     <string name="tutorial_step5_tip">Du kannst dieses Tutorial jederzeit über ⋮ → Interaktives Tutorial, Einstellungen oder Handbuch erneut öffnen.</string>
+    <string name="settings_quota_exhausted">⚠️ Limit erreicht</string>
+    <string name="settings_quota_remaining">%1$d heute übrig</string>
 </resources>

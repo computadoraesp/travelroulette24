@@ -19,7 +19,6 @@
 # Keep TravelRoulette data models and engine serializers
 -keep class com.example.travelroulette24.engine.TravelIntelligenceEngine$** { *; }
 -keep class com.example.travelroulette24.budget.BudgetGuardian$** { *; }
--keep class com.example.travelroulette24.data.BackendApi$** { *; }
 -keep class com.example.travelroulette24.data.byok.CustomTravelProvider { *; }
 
 # OkHttp & Serialization

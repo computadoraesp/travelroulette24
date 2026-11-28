@@ -169,7 +169,6 @@
     <string name="gps_auto">自动GPS定位</string>
     <string name="chain_history_format">行程串联记录: %1$s</string>
     <string name="roulette_config_title">轮盘参数配置</string>
-    <string name="badge_leave_tomorrow">⚡ 明天就出发</string>
     <string name="chip_mode_one_way">✈️ 单程 (串联下一程)</string>
     <string name="chip_mode_round_trip">🔄 往返度假</string>
     <string name="stay_desired_format">期望停留: %1$d小时 至 %2$d小时</string>
@@ -292,9 +291,6 @@
     <string name="settings_quota_custom_api">自定义 API</string>
     <string name="settings_clear_cache_btn">🔄 清除报价缓存</string>
     <string name="settings_cache_cleared">✓ 缓存已清除</string>
-    <string name="settings_currency_eur">€ 欧元</string>
-    <string name="settings_currency_usd">$ 美元</string>
-    <string name="settings_currency_gbp">£ 英镑</string>
     <string name="settings_footer_line1">TravelRoulette24 • 带配额保护的 BYOK 架构</string>
     <string name="settings_footer_line2">24 小时内说走就走的旅行</string>
     <string name="settings_plan_free">🟢 免费方案 (安全限额)</string>
@@ -417,15 +413,12 @@
     <string name="weather_cond_sunny">阳光充足</string>
     <string name="weather_cond_pleasant">宜人</string>
     <string name="weather_cond_cloudy_mild">少云柔和</string>
-    <string name="weather_cond_light_rain">细雨</string>
     <string name="weather_cond_cool_cloudy">凉爽多云</string>
     <string name="weather_cond_cool_clear">凉爽间晴</string>
     <string name="weather_cond_sea_breeze">海风微云</string>
     <string name="weather_cond_mild_breeze">温和微风</string>
     <string name="weather_cond_cool_rain">凉爽有雨</string>
     <string name="weather_cond_mild">温和</string>
-    <string name="weather_cond_cool_dry">凉爽干燥</string>
-    <string name="weather_cond_sunny_breeze">晴朗有风</string>
     <string name="quota_reset_btn">重置</string>
     <string name="quota_reset_done">✅ 配额计数已重置</string>
     <string name="custom_field_notes">服务商备注（可选）</string>
@@ -579,4 +572,6 @@
     <string name="tutorial_step5_title">演示模式 vs 实时模式</string>
     <string name="tutorial_step5_body">可在演示模式中零成本试玩全部流程，或切换到实时模式接入公开数据、Amadeus、Kiwi、自定义 API 与 Gemini 行程生成。</string>
     <string name="tutorial_step5_tip">您可以随时从 ⋮ 菜单、设置或使用手册中重新打开本教程。</string>
+    <string name="settings_quota_exhausted">⚠️ 已达上限</string>
+    <string name="settings_quota_remaining">今日余 %1$d 次</string>
 </resources>

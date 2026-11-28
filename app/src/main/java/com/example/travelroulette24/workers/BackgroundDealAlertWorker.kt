@@ -54,7 +54,7 @@ class BackgroundDealAlertWorker(
         val locationResolver = LocalLocationHubResolver(ctx)
         val budgetController = BudgetGuardian.BudgetController(WorkerBudgetStorage(ctx))
 
-        if (credentialsManager.isRealMode && !hasLiveSourceConfigured(credentialsManager)) {
+        if (credentialsManager.isRealMode && !credentialsManager.hasAnyLiveSource()) {
             return Result.success()
         }
 
@@ -63,8 +63,6 @@ class BackgroundDealAlertWorker(
                 ?: locationResolver.resolveSystemDefaultOrigin()
 
             val repository = TravelRepository(
-                api = null,
-                apiKey = "",
                 localResolver = locationResolver,
                 byokService = byokService,
                 priceHistoryDb = priceHistoryDb
@@ -132,18 +130,6 @@ class BackgroundDealAlertWorker(
         } catch (_: Exception) {
             Result.retry()
         }
-    }
-
-    private fun hasLiveSourceConfigured(creds: ApiCredentialsManager): Boolean {
-        return (creds.amadeusApiKey.isNotBlank() && creds.amadeusApiSecret.isNotBlank()) ||
-            creds.kiwiApiKey.isNotBlank() ||
-            creds.travelPayoutsToken.isNotBlank() ||
-            creds.rapidApiKey.isNotBlank() ||
-            creds.openHafasEnabled ||
-            creds.navitiaToken.isNotBlank() ||
-            (creds.customFlightApiEnabled && creds.customFlightApiUrl.isNotBlank()) ||
-            (creds.customTrainApiEnabled && creds.customTrainApiUrl.isNotBlank()) ||
-            (creds.customBoatApiEnabled && creds.customBoatApiUrl.isNotBlank())
     }
 
     companion object {

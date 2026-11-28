@@ -65,7 +65,7 @@ internal class SurfaceTransportService(
         return null
     }
 
-    fun fetchCustomApiOffers(
+    private fun fetchCustomApiOffers(
         provider: CustomTravelProvider,
         originHubs: List<String>,
     ): JsonArray? {

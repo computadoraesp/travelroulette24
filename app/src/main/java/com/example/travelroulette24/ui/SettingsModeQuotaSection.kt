@@ -256,7 +256,10 @@ internal fun ModeAndQuotaSection(
                 requestsToday = amadeusQuota?.requestsToday ?: 0,
                 dailyBudget = amadeusQuota?.dailyBudget ?: 60,
                 requestsMonth = amadeusQuota?.requestsThisMonth ?: 0,
-                monthlyLimit = 2000,
+                monthlyLimit = amadeusQuota?.monthlyLimit ?: 2000,
+                isDailyExhausted = amadeusQuota?.isDailyExhausted ?: false,
+                isMonthlyExhausted = amadeusQuota?.isMonthlyExhausted ?: false,
+                remainingDailyTokens = amadeusQuota?.remainingDailyTokens ?: 60,
                 onResetStats = if (hasGovernor) ({ onResetProviderStats("amadeus") }) else null,
                 modifier = Modifier.weight(1f)
             )
@@ -266,7 +269,10 @@ internal fun ModeAndQuotaSection(
                 requestsToday = kiwiQuota?.requestsToday ?: 0,
                 dailyBudget = kiwiQuota?.dailyBudget ?: 60,
                 requestsMonth = kiwiQuota?.requestsThisMonth ?: 0,
-                monthlyLimit = 2000,
+                monthlyLimit = kiwiQuota?.monthlyLimit ?: 2000,
+                isDailyExhausted = kiwiQuota?.isDailyExhausted ?: false,
+                isMonthlyExhausted = kiwiQuota?.isMonthlyExhausted ?: false,
+                remainingDailyTokens = kiwiQuota?.remainingDailyTokens ?: 60,
                 onResetStats = if (hasGovernor) ({ onResetProviderStats("kiwi") }) else null,
                 modifier = Modifier.weight(1f)
             )
@@ -280,7 +286,10 @@ internal fun ModeAndQuotaSection(
                 requestsToday = customQuota?.requestsToday ?: 0,
                 dailyBudget = customQuota?.dailyBudget ?: customDailyLimit,
                 requestsMonth = customQuota?.requestsThisMonth ?: 0,
-                monthlyLimit = 1500,
+                monthlyLimit = customQuota?.monthlyLimit ?: 1500,
+                isDailyExhausted = customQuota?.isDailyExhausted ?: false,
+                isMonthlyExhausted = customQuota?.isMonthlyExhausted ?: false,
+                remainingDailyTokens = customQuota?.remainingDailyTokens ?: customDailyLimit,
                 onResetStats = if (hasGovernor) ({ onResetProviderStats("custom_flight_flight_primary") }) else null,
                 modifier = Modifier.fillMaxWidth()
             )

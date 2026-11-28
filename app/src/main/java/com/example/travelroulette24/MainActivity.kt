@@ -78,8 +78,6 @@ class MainActivity : ComponentActivity() {
 
     private val travelRepository by lazy {
         TravelRepository(
-            api = null,
-            apiKey = "",
             localResolver = locationResolver,
             byokService = byokTravelService,
             priceHistoryDb = priceHistoryDb

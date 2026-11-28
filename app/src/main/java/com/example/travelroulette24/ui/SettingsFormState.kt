@@ -68,7 +68,13 @@ internal class SettingsFormState(
 
     val hasActiveKeys: Boolean
         get() = (amadeusKey.isNotBlank() && amadeusSecret.isNotBlank()) ||
-            kiwiKey.isNotBlank() || travelPayoutsToken.isNotBlank() || rapidKey.isNotBlank() || customUrl.isNotBlank()
+            kiwiKey.isNotBlank() ||
+            travelPayoutsToken.isNotBlank() ||
+            rapidKey.isNotBlank() ||
+            navitiaToken.isNotBlank() ||
+            (customFlightEnabled && customUrl.isNotBlank()) ||
+            (customTrainEnabled && customTrainUrl.isNotBlank()) ||
+            (customBoatEnabled && customBoatUrl.isNotBlank())
 
     fun saveTo(credentialsManager: ApiCredentialsManager) {
         credentialsManager.amadeusApiKey = amadeusKey

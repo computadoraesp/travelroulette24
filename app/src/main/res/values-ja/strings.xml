@@ -169,7 +169,6 @@
     <string name="gps_auto">自動GPS</string>
     <string name="chain_history_format">旅の履歴: %1$s</string>
     <string name="roulette_config_title">ルーレット設定</string>
-    <string name="badge_leave_tomorrow">⚡ 明日出発！</string>
     <string name="chip_mode_one_way">✈️ 片道 (旅をつなぐ)</string>
     <string name="chip_mode_round_trip">🔄 往復</string>
     <string name="stay_desired_format">希望滞在時間: %1$d時間〜%2$d時間</string>
@@ -292,9 +291,6 @@
     <string name="settings_quota_custom_api">カスタムAPI</string>
     <string name="settings_clear_cache_btn">🔄 検索キャッシュを消去</string>
     <string name="settings_cache_cleared">✓ キャッシュを消去しました</string>
-    <string name="settings_currency_eur">€ ユーロ</string>
-    <string name="settings_currency_usd">$ ドル</string>
-    <string name="settings_currency_gbp">£ ポンド</string>
     <string name="settings_footer_line1">TravelRoulette24 • クォータ管理付きBYOK設計</string>
     <string name="settings_footer_line2">24時間以内の衝動的な旅へ</string>
     <string name="settings_plan_free">🟢 無料プラン (安全枠)</string>
@@ -417,15 +413,12 @@
     <string name="weather_cond_sunny">晴れ</string>
     <string name="weather_cond_pleasant">快適</string>
     <string name="weather_cond_cloudy_mild">薄曇り</string>
-    <string name="weather_cond_light_rain">小雨</string>
     <string name="weather_cond_cool_cloudy">涼しく曇り</string>
     <string name="weather_cond_cool_clear">涼しく晴れ間</string>
     <string name="weather_cond_sea_breeze">海風と雲</string>
     <string name="weather_cond_mild_breeze">穏やか・微風</string>
     <string name="weather_cond_cool_rain">涼しく雨</string>
     <string name="weather_cond_mild">穏やか</string>
-    <string name="weather_cond_cool_dry">涼しく乾燥</string>
-    <string name="weather_cond_sunny_breeze">晴れ・風あり</string>
     <string name="quota_reset_btn">リセット</string>
     <string name="quota_reset_done">✅ クォータ計測をリセットしました</string>
     <string name="custom_field_notes">プロバイダーメモ（任意）</string>
@@ -579,4 +572,6 @@
     <string name="tutorial_step5_title">デモモード vs ライブモード</string>
     <string name="tutorial_step5_body">まずは通信なしのデモモードで試し、本番利用時はリアルモードに切り替えて公開データや各種API/Geminiキーを利用できます。</string>
     <string name="tutorial_step5_tip">このチュートリアルは⋮メニュー、設定、またはマニュアルからいつでも再表示できます。</string>
+    <string name="settings_quota_exhausted">⚠️ 上限到達</string>
+    <string name="settings_quota_remaining">本日残り %1$d 回</string>
 </resources>

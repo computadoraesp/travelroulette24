@@ -55,14 +55,25 @@ internal fun QuotaMetricBox(
     dailyBudget: Int,
     requestsMonth: Int,
     monthlyLimit: Int,
+    isDailyExhausted: Boolean = false,
+    isMonthlyExhausted: Boolean = false,
+    remainingDailyTokens: Int = (dailyBudget - requestsToday).coerceAtLeast(0),
     modifier: Modifier = Modifier,
     onResetStats: (() -> Unit)? = null
 ) {
+    val isExhausted = !isPaid && (isDailyExhausted || isMonthlyExhausted)
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
+            .background(
+                if (isExhausted) MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.25f)
+                else MaterialTheme.colorScheme.surface
+            )
+            .border(
+                1.dp,
+                if (isExhausted) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outlineVariant,
+                RoundedCornerShape(8.dp)
+            )
             .padding(8.dp)
     ) {
         Column {
@@ -77,9 +88,17 @@ internal fun QuotaMetricBox(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = if (isPaid) stringResource(R.string.settings_tier_pro) else stringResource(R.string.settings_tier_free),
+                    text = when {
+                        isPaid -> stringResource(R.string.settings_tier_pro)
+                        isExhausted -> stringResource(R.string.settings_quota_exhausted)
+                        else -> stringResource(R.string.settings_tier_free)
+                    },
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (isPaid) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
+                    color = when {
+                        isPaid -> MaterialTheme.colorScheme.primary
+                        isExhausted -> MaterialTheme.colorScheme.error
+                        else -> MaterialTheme.colorScheme.secondary
+                    },
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -88,8 +107,16 @@ internal fun QuotaMetricBox(
                 text = if (isPaid) stringResource(R.string.settings_today_unlimited, requestsToday)
                 else stringResource(R.string.settings_today_req, requestsToday, dailyBudget),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurface
+                color = if (isExhausted) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
             )
+            if (!isPaid && !isExhausted) {
+                Text(
+                    text = stringResource(R.string.settings_quota_remaining, remainingDailyTokens),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.tertiary,
+                    fontSize = 11.sp
+                )
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,

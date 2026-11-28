@@ -169,7 +169,6 @@
     <string name="gps_auto">Automatic GPS</string>
     <string name="chain_history_format">Trip chain: %1$s</string>
     <string name="roulette_config_title">Roulette Settings</string>
-    <string name="badge_leave_tomorrow">⚡ We leave tomorrow</string>
     <string name="chip_mode_one_way">✈️ One-way (Chaining)</string>
     <string name="chip_mode_round_trip">🔄 Round trip</string>
     <string name="stay_desired_format">Desired stay: %1$dh to %2$dh</string>
@@ -292,9 +291,6 @@
     <string name="settings_quota_custom_api">Custom API</string>
     <string name="settings_clear_cache_btn">🔄 Clear Offer Cache</string>
     <string name="settings_cache_cleared">✓ Cache cleared</string>
-    <string name="settings_currency_eur">€ Euro</string>
-    <string name="settings_currency_usd">$ Dollar</string>
-    <string name="settings_currency_gbp">£ Pound</string>
     <string name="settings_footer_line1">TravelRoulette24 • BYOK Architecture with Quota Governor</string>
     <string name="settings_footer_line2">Spontaneous trips in under 24 hours</string>
     <string name="settings_plan_free">🟢 Free Plan (Safe quota)</string>
@@ -417,15 +413,12 @@
     <string name="weather_cond_sunny">Sunny</string>
     <string name="weather_cond_pleasant">Pleasant</string>
     <string name="weather_cond_cloudy_mild">Mild clouds</string>
-    <string name="weather_cond_light_rain">Light rain</string>
     <string name="weather_cond_cool_cloudy">Cool &amp; cloudy</string>
     <string name="weather_cond_cool_clear">Cool with sunny spells</string>
     <string name="weather_cond_sea_breeze">Sea breeze &amp; clouds</string>
     <string name="weather_cond_mild_breeze">Mild with breeze</string>
     <string name="weather_cond_cool_rain">Cool &amp; rainy</string>
     <string name="weather_cond_mild">Mild</string>
-    <string name="weather_cond_cool_dry">Cool &amp; dry</string>
-    <string name="weather_cond_sunny_breeze">Sunny &amp; breezy</string>
     <string name="quota_reset_btn">Reset</string>
     <string name="quota_reset_done">✅ Quota counters reset</string>
     <string name="custom_field_notes">Provider Notes (optional)</string>
@@ -579,4 +572,6 @@
     <string name="tutorial_step5_title">Demo Mode vs. Live Real Mode</string>
     <string name="tutorial_step5_body">Try every spin, map hub, and filter risk-free in Demo Mode, or switch to Real Mode to use public live transit feeds plus optional Amadeus, Kiwi, TravelPayouts, Custom API, or Gemini keys.</string>
     <string name="tutorial_step5_tip">You can replay this tutorial anytime from ⋮ Menu → Interactive Tutorial, Settings, or the User Manual.</string>
+    <string name="settings_quota_exhausted">⚠️ Limit reached</string>
+    <string name="settings_quota_remaining">%1$d left today</string>
 </resources>

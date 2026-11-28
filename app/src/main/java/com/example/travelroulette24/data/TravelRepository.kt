@@ -14,18 +14,15 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * Repository assembling the travel intelligence pipeline with strict separation
  * between Demo Mode (simulation via [DemoTravelDataSource]) and Real Mode
- * (live BYOK / Open-HAFAS / [BackendApi], never mixed with simulated offers).
+ * (live BYOK / Open-HAFAS, never mixed with simulated offers).
  */
 class TravelRepository(
-    private val api: BackendApi? = null,
-    private val apiKey: String = "",
     private val localResolver: LocalLocationHubResolver? = null,
     private val byokService: ByokTravelService? = null,
     private val priceHistoryDb: FavoritePriceHistoryDb? = null,
@@ -77,51 +74,6 @@ class TravelRepository(
         return assembleEngineJson(
             city = resolvedCity,
             hubsJson = hubsJsonObj,
-            hubNames = hubNames,
-            mode = mode,
-            passengers = passengers,
-            stayMinHours = stayMinHours,
-            stayMaxHours = stayMaxHours,
-            departureWindowHours = departureWindowHours,
-            budget = budget,
-            allowedModes = allowedModes,
-            forceFresh = forceFresh,
-            weekendMode = weekendMode
-        )
-    }
-
-    /** Fetches hubs, options, and history for a named city and assembles the engine input. */
-    suspend fun buildEngineInput(
-        city: String,
-        mode: String,
-        passengers: Int,
-        stayMinHours: Int,
-        stayMaxHours: Int,
-        departureWindowHours: Int,
-        budget: BudgetGuardian.Budget? = null,
-        allowedModes: Set<String> = setOf("flight", "train", "ferry"),
-        forceFresh: Boolean = false,
-        weekendMode: Boolean = false
-    ): String {
-        val hubs = try {
-            api?.resolveHubs(city, apiKey)?.jsonObject ?: buildJsonObject {
-                put("airports", JsonArray(listOf("CDG", "ORY").map { JsonPrimitive(it) }))
-                put("trainStations", JsonArray(listOf("GDL").map { JsonPrimitive(it) }))
-                put("ports", JsonArray(listOf("Bercy").map { JsonPrimitive(it) }))
-            }
-        } catch (_: Exception) {
-            buildJsonObject {
-                put("airports", JsonArray(listOf("CDG", "ORY").map { JsonPrimitive(it) }))
-                put("trainStations", JsonArray(listOf("GDL").map { JsonPrimitive(it) }))
-                put("ports", JsonArray(listOf("Bercy").map { JsonPrimitive(it) }))
-            }
-        }
-
-        val hubNames = extractHubs(hubs).ifEmpty { listOf("CDG", "GDL") }
-
-        return assembleEngineJson(
-            city = city,
-            hubsJson = hubs,
             hubNames = hubNames,
             mode = mode,
             passengers = passengers,
@@ -235,31 +187,8 @@ class TravelRepository(
                 lastOrigin = DataSourceOrigin.REAL_LIVE
                 JsonArray(liveByokOffers)
             } else {
-                val backendOptions = try {
-                    api?.fetchRealTimeOptions(
-                        BackendApi.RealTimeOptionsRequest(
-                            originHubs = hubNames,
-                            departureWindowHours = effectiveWindowHours,
-                            passengers = passengers
-                        ),
-                        apiKey
-                    )?.jsonArray ?: JsonArray(emptyList())
-                } catch (_: Exception) {
-                    JsonArray(emptyList())
-                }
-                val filteredBackend = if (normalizedAllowed.size == validModes.size) {
-                    backendOptions
-                } else {
-                    JsonArray(
-                        backendOptions.filter { el ->
-                            val itemMode = el.jsonObject["mode"]?.jsonPrimitive?.content?.lowercase()
-                            val mapped = if (itemMode == "boat") "ferry" else itemMode
-                            mapped in normalizedAllowed
-                        }
-                    )
-                }
-                lastOrigin = if (filteredBackend.isNotEmpty()) DataSourceOrigin.REAL_LIVE else DataSourceOrigin.REAL_NO_DATA
-                filteredBackend
+                lastOrigin = DataSourceOrigin.REAL_NO_DATA
+                JsonArray(emptyList())
             }
 
             val routes = extractRoutes(options)
@@ -268,22 +197,8 @@ class TravelRepository(
                 HubCoordinates.resolveUnknownHubsAsync(allUnknownHubs)
             }
 
-            val remoteHistory = if (routes.isEmpty()) {
+            history = if (routes.isEmpty() || priceHistoryDb == null) {
                 JsonArray(emptyList())
-            } else {
-                try {
-                    api?.fetchHistoricalPrices(
-                        BackendApi.HistoricalPriceRequest(
-                            routes.map { BackendApi.HistoricalPriceRequest.Route(it.first, it.second) }
-                        ),
-                        apiKey
-                    )?.jsonArray ?: JsonArray(emptyList())
-                } catch (_: Exception) {
-                    JsonArray(emptyList())
-                }
-            }
-            history = if (remoteHistory.isNotEmpty() || routes.isEmpty() || priceHistoryDb == null) {
-                remoteHistory
             } else {
                 val localMap = priceHistoryDb.getAllHistory()
                 JsonArray(
@@ -328,43 +243,6 @@ class TravelRepository(
     /** Runs the deterministic Travel Intelligence Engine. */
     fun generateTop20(engineInputJson: String, nowUtc: java.time.Instant = java.time.Instant.now()): String =
         TravelIntelligenceEngine.generate(engineInputJson, nowUtc)
-
-    /** Applies the Budget Guardian to engine results. */
-    fun filterByBudget(
-        engineOutputJson: String,
-        budget: BudgetGuardian.Budget?
-    ): List<TravelIntelligenceEngine.ResultItem> {
-        val output = json.decodeFromString(TravelIntelligenceEngine.EngineOutput.serializer(), engineOutputJson)
-        return BudgetGuardian.filterWithinBudget(
-            budget,
-            output.results,
-            isRoundTrip = { it.returnTime != null },
-            price = { it.totalPrice }
-        )
-    }
-
-    /** Generates a budget-compliant opportunity alert for a single leg/option. */
-    fun budgetAlertFor(
-        result: TravelIntelligenceEngine.ResultItem,
-        budget: BudgetGuardian.Budget?,
-        currency: String = "€"
-    ): String? = BudgetGuardian.maybeAlert(
-        budget = budget,
-        price = result.totalPrice,
-        currency = currency,
-        isOpportunity = result.isOpportunity,
-        mode = result.mode,
-        destinationHub = result.destinationHub,
-        isRoundTrip = result.returnTime != null
-    )
-
-    private fun extractHubs(hubs: JsonObject): List<String> = buildList {
-        for (key in listOf("airports", "trainStations", "ports")) {
-            (hubs[key] as? JsonArray)?.forEach { hub ->
-                add(hub.jsonPrimitive.content)
-            }
-        }
-    }
 
     private fun extractRoutes(options: JsonArray): List<Pair<String, String>> =
         options.mapNotNull { el ->

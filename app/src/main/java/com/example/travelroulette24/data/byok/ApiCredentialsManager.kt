@@ -359,6 +359,9 @@ class ApiCredentialsManager(context: Context) {
     fun hasAnyBoatKey(): Boolean =
         hasCustomBoat()
 
+    fun hasAnyLiveSource(): Boolean =
+        hasAnyFlightKey() || hasAnyTrainKey() || hasAnyBoatKey()
+
     fun hasCustomApi(): Boolean =
         hasCustomFlight() || hasCustomTrain() || hasCustomBoat()
 

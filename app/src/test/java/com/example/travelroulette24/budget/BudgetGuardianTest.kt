@@ -76,75 +76,11 @@ class BudgetGuardianTest {
     }
 
     @Test
-    fun `alert generated for budget compliant opportunity`() {
-        val alert = BudgetGuardian.maybeAlert(
-            budget = BudgetGuardian.Budget(maxPerTrip = 25.0),
-            price = 18.0,
-            currency = "€",
-            isOpportunity = true,
-            mode = "flight",
-            destinationHub = "BCN",
-            isRoundTrip = false
-        )
-        assertEquals(
-            "There is a flight to BCN for €18, which is within your €25 budget.",
-            alert
-        )
-    }
-
-    @Test
-    fun `no alert when price exceeds budget`() {
-        assertNull(
-            BudgetGuardian.maybeAlert(
-                budget = BudgetGuardian.Budget(maxPerTrip = 25.0),
-                price = 40.0,
-                currency = "€",
-                isOpportunity = true,
-                mode = "ferry",
-                destinationHub = "FNC",
-                isRoundTrip = false
-            )
-        )
-    }
-
-    @Test
-    fun `no alert when not an opportunity`() {
-        assertNull(
-            BudgetGuardian.maybeAlert(
-                budget = BudgetGuardian.Budget(maxPerTrip = 25.0),
-                price = 18.0,
-                currency = "€",
-                isOpportunity = false,
-                mode = "train",
-                destinationHub = "LIS",
-                isRoundTrip = false
-            )
-        )
-    }
-
-    @Test
     fun `multi leg journey checked per leg`() {
         val budget = BudgetGuardian.Budget(maxPerTrip = 25.0)
         // Leg 1: arrived in Lisbon; leg 2: ferry to Madeira at €22 — within limit.
         assertTrue(BudgetGuardian.fitsBudget(budget, 22.0, isRoundTrip = false))
         // A pricier next leg is blocked.
         assertFalse(BudgetGuardian.fitsBudget(budget, 80.0, isRoundTrip = false))
-    }
-
-    @Test
-    fun `decimal prices are formatted with two decimals`() {
-        val alert = BudgetGuardian.maybeAlert(
-            budget = BudgetGuardian.Budget(maxPerTrip = 25.5),
-            price = 18.75,
-            currency = "€",
-            isOpportunity = true,
-            mode = "flight",
-            destinationHub = "MAD",
-            isRoundTrip = false
-        )
-        assertEquals(
-            "There is a flight to MAD for €18.75, which is within your €25.50 budget.",
-            alert
-        )
     }
 }

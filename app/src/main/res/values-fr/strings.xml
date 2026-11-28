@@ -169,7 +169,6 @@
     <string name="gps_auto">GPS Automatique</string>
     <string name="chain_history_format">Chaîne de voyages : %1$s</string>
     <string name="roulette_config_title">Configuration de la Roulette</string>
-    <string name="badge_leave_tomorrow">⚡ On part demain</string>
     <string name="chip_mode_one_way">✈️ Aller simple (Enchaînement)</string>
     <string name="chip_mode_round_trip">🔄 Aller-retour</string>
     <string name="stay_desired_format">Durée du séjour : %1$dh à %2$dh</string>
@@ -292,9 +291,6 @@
     <string name="settings_quota_custom_api">API Personnalisée</string>
     <string name="settings_clear_cache_btn">🔄 Vider le Cache des Offres</string>
     <string name="settings_cache_cleared">✓ Cache vidé</string>
-    <string name="settings_currency_eur">€ Euro</string>
-    <string name="settings_currency_usd">$ Dollar</string>
-    <string name="settings_currency_gbp">£ Livre</string>
     <string name="settings_footer_line1">TravelRoulette24 • Architecture BYOK &amp; Contrôle de Quotas</string>
     <string name="settings_footer_line2">Escapades spontanées en moins de 24 heures</string>
     <string name="settings_plan_free">🟢 Plan Gratuit (Quota sûr)</string>
@@ -417,15 +413,12 @@
     <string name="weather_cond_sunny">Ensoleillé</string>
     <string name="weather_cond_pleasant">Agréable</string>
     <string name="weather_cond_cloudy_mild">Nuages légers</string>
-    <string name="weather_cond_light_rain">Pluie fine</string>
     <string name="weather_cond_cool_cloudy">Frais et nuageux</string>
     <string name="weather_cond_cool_clear">Frais avec éclaircies</string>
     <string name="weather_cond_sea_breeze">Brise marine et nuages</string>
     <string name="weather_cond_mild_breeze">Doux avec brise</string>
     <string name="weather_cond_cool_rain">Frais et pluvieux</string>
     <string name="weather_cond_mild">Doux</string>
-    <string name="weather_cond_cool_dry">Frais et sec</string>
-    <string name="weather_cond_sunny_breeze">Ensoleillé avec brise</string>
     <string name="quota_reset_btn">Réinitialiser</string>
     <string name="quota_reset_done">✅ Compteurs de quota réinitialisés</string>
     <string name="custom_field_notes">Notes du fournisseur (optionnel)</string>
@@ -579,4 +572,6 @@
     <string name="tutorial_step5_title">Mode Démo vs Mode Réel</string>
     <string name="tutorial_step5_body">Testez la roulette sans frais en Mode Démo ou passez en Mode Réel pour exploiter les flux publics en direct ou vos clés Amadeus, Kiwi, API personnalisée et Gemini.</string>
     <string name="tutorial_step5_tip">Relancez ce tutoriel à tout moment depuis le menu ⋮, les Paramètres ou le Manuel.</string>
+    <string name="settings_quota_exhausted">⚠️ Limite atteinte</string>
+    <string name="settings_quota_remaining">%1$d rest. aujourd\'hui</string>
 </resources>

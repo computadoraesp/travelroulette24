@@ -169,7 +169,6 @@
     <string name="gps_auto">자동 GPS</string>
     <string name="chain_history_format">여행 기록: %1$s</string>
     <string name="roulette_config_title">룰렛 설정</string>
-    <string name="badge_leave_tomorrow">⚡ 내일 출발!</string>
     <string name="chip_mode_one_way">✈️ 편도 (여행 이어가기)</string>
     <string name="chip_mode_round_trip">🔄 왕복</string>
     <string name="stay_desired_format">희망 체류: %1$d시간 ~ %2$d시간</string>
@@ -292,9 +291,6 @@
     <string name="settings_quota_custom_api">커스텀 API</string>
     <string name="settings_clear_cache_btn">🔄 특가 캐시 지우기</string>
     <string name="settings_cache_cleared">✓ 캐시 삭제됨</string>
-    <string name="settings_currency_eur">€ 유로</string>
-    <string name="settings_currency_usd">$ 달러</string>
-    <string name="settings_currency_gbp">£ 파운드</string>
     <string name="settings_footer_line1">TravelRoulette24 • 할당량 관리 기반 BYOK 아키텍처</string>
     <string name="settings_footer_line2">24시간 이내로 떠나는 즉흥 여행</string>
     <string name="settings_plan_free">🟢 무료 플랜 (안전 할당)</string>
@@ -417,15 +413,12 @@
     <string name="weather_cond_sunny">화창함</string>
     <string name="weather_cond_pleasant">쾌적함</string>
     <string name="weather_cond_cloudy_mild">구름 약함</string>
-    <string name="weather_cond_light_rain">이슬비</string>
     <string name="weather_cond_cool_cloudy">선선하고 흐림</string>
     <string name="weather_cond_cool_clear">선선하고 맑은 곳</string>
     <string name="weather_cond_sea_breeze">바닷바람과 구름</string>
     <string name="weather_cond_mild_breeze">온화하고 산들바람</string>
     <string name="weather_cond_cool_rain">선선하고 비</string>
     <string name="weather_cond_mild">온화함</string>
-    <string name="weather_cond_cool_dry">선선하고 건조함</string>
-    <string name="weather_cond_sunny_breeze">화창하고 바람</string>
     <string name="quota_reset_btn">초기화</string>
     <string name="quota_reset_done">✅ 할당량 카운터 초기화됨</string>
     <string name="custom_field_notes">제공업체 메모 (선택)</string>
@@ -579,4 +572,6 @@
     <string name="tutorial_step5_title">데모 모드 vs 실시간 모드</string>
     <string name="tutorial_step5_body">데모 모드에서 부담 없이 모든 기능을 체험하거나, 실시간 모드로 전환해 공개 피드 및 Amadeus·Kiwi·커스텀 API·Gemini 키를 활용하세요.</string>
     <string name="tutorial_step5_tip">이 튜토리얼은 ⋮ 메뉴, 설정 또는 사용 설명서에서 언제든 다시 열 수 있습니다.</string>
+    <string name="settings_quota_exhausted">⚠️ 한도 도달</string>
+    <string name="settings_quota_remaining">오늘 %1$d회 남음</string>
 </resources>

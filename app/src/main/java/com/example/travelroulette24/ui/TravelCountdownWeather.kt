@@ -1,6 +1,5 @@
 package com.example.travelroulette24.ui
 
-import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

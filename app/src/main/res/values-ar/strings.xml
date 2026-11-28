@@ -169,7 +169,6 @@
     <string name="gps_auto">تحديد الموقع تلقائياً</string>
     <string name="chain_history_format">سجل سلسلة الرحلات: %1$s</string>
     <string name="roulette_config_title">إعدادات الروليت</string>
-    <string name="badge_leave_tomorrow">⚡ سننطلق غداً</string>
     <string name="chip_mode_one_way">✈️ ذهاب فقط (ربط)</string>
     <string name="chip_mode_round_trip">🔄 ذهاب وعودة</string>
     <string name="stay_desired_format">الإقامة المطلوبة: %1$d إلى %2$d ساعة</string>
@@ -292,9 +291,6 @@
     <string name="settings_quota_custom_api">API مخصص</string>
     <string name="settings_clear_cache_btn">🔄 مسح ذاكرة العروض</string>
     <string name="settings_cache_cleared">✓ تم مسح الذاكرة المؤقتة</string>
-    <string name="settings_currency_eur">€ يورو</string>
-    <string name="settings_currency_usd">$ دولار</string>
-    <string name="settings_currency_gbp">£ جنيه</string>
     <string name="settings_footer_line1">TravelRoulette24 • بنية BYOK مع منظم الحصص</string>
     <string name="settings_footer_line2">رحلات عفوية في أقل من 24 ساعة</string>
     <string name="settings_plan_free">🟢 الخطة المجانية (حصة آمنة)</string>
@@ -417,15 +413,12 @@
     <string name="weather_cond_sunny">مشمس</string>
     <string name="weather_cond_pleasant">لطيف</string>
     <string name="weather_cond_cloudy_mild">غيوم خفيفة</string>
-    <string name="weather_cond_light_rain">مطر خفيف</string>
     <string name="weather_cond_cool_cloudy">بارد وغائم</string>
     <string name="weather_cond_cool_clear">بارد مع فترات مشمسة</string>
     <string name="weather_cond_sea_breeze">نسيم بحري وغيوم</string>
     <string name="weather_cond_mild_breeze">معتدل مع نسيم</string>
     <string name="weather_cond_cool_rain">بارد وممطر</string>
     <string name="weather_cond_mild">معتدل</string>
-    <string name="weather_cond_cool_dry">بارد وجاف</string>
-    <string name="weather_cond_sunny_breeze">مشمس مع نسيم</string>
     <string name="quota_reset_btn">إعادة تعيين</string>
     <string name="quota_reset_done">✅ تم تصفير عدادات الحصة</string>
     <string name="custom_field_notes">ملاحظات المزود (اختياري)</string>
@@ -579,4 +572,6 @@
     <string name="tutorial_step5_title">الوضع التجريبي مقابل الوضع الحقيقي</string>
     <string name="tutorial_step5_body">جرّب الروليت مجاناً في الوضع التجريبي أو فعّل الوضع الحقيقي مع المصادر العامة أو مفاتيح Amadeus وKiwi وGemini الخاصة بك.</string>
     <string name="tutorial_step5_tip">يمكنك إعادة فتح هذا الشرح في أي وقت من قائمة ⋮ أو الإعدادات أو دليل الاستخدام.</string>
+    <string name="settings_quota_exhausted">⚠️ تم بلوغ الحد</string>
+    <string name="settings_quota_remaining">متبقي اليوم: %1$d</string>
 </resources>

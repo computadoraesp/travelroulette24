@@ -18,8 +18,8 @@ import kotlin.math.roundToInt
 /**
  * Isolated Demo / Simulation Data Source.
  *
- * Strictly separated from real/live API logic ([com.example.travelroulette24.data.byok.ByokTravelService]
- * and [BackendApi]). Generates distance-proportional, geographically global offers across
+ * Strictly separated from real/live API logic ([com.example.travelroulette24.data.byok.ByokTravelService]).
+ * Generates distance-proportional, geographically global offers across
  * Americas, Europe, Antarctica gateways, Asia-Pacific, and Africa.
  */
 object DemoTravelDataSource {
@@ -217,9 +217,7 @@ object DemoTravelDataSource {
     }
 
     fun generateDemoHistory(routes: List<Pair<String, String>>): JsonArray {
-        var idx = 0
         return JsonArray(routes.map { (origin, dest) ->
-            idx++
             val dist = HubCoordinates.calculateDistanceKm(origin, dest).coerceAtLeast(100)
             val baselineMin12 = (16.0 + dist * 0.032).roundToInt().toDouble()
             val baselineMin30 = (22.0 + dist * 0.036).roundToInt().toDouble()

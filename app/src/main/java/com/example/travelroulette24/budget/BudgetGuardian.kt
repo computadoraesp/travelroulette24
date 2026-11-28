@@ -9,7 +9,6 @@ import kotlinx.serialization.json.Json
  * Protects the user's budget across all travel modes:
  * - Budget is set per trip (one-way leg) and/or per round trip.
  * - Filters travel options so only budget-compliant ones are shown.
- * - Generates human-readable alerts when a budget-compliant opportunity appears.
  * - Supports "Budget Roulette": only budget-compliant options enter the wheel.
  * - Works per leg for multi-leg (travel-chained) journeys.
  * - No registration: persisted locally on device via [BudgetStorage].
@@ -75,34 +74,4 @@ object BudgetGuardian {
         if (budget?.enabled != true) return options
         return options.filter { fitsBudget(budget, price(it), isRoundTrip(it)) }
     }
-
-    // ---------------- Alerts ----------------
-
-    /**
-     * Generates an alert when a travel option is both within budget and flagged
-     * as an opportunity (lowest historical price). Returns null otherwise.
-     * Works per leg for multi-leg journeys: call with each leg's data.
-     */
-    fun maybeAlert(
-        budget: Budget?,
-        price: Double,
-        currency: String,
-        isOpportunity: Boolean,
-        mode: String,
-        destinationHub: String,
-        isRoundTrip: Boolean
-    ): String? {
-        if (!fitsBudget(budget, price, isRoundTrip)) return null
-        if (!isOpportunity) return null
-        val cap = budget?.let { if (isRoundTrip) it.maxPerRoundTrip else it.maxPerTrip }
-        return "There is a $mode to $destinationHub for ${formatPrice(price, currency)}, " +
-            "which is within your ${formatPrice(cap ?: price, currency)} budget."
-    }
-
-    private fun formatPrice(amount: Double, currency: String): String =
-        if (amount == amount.toLong().toDouble()) {
-            "$currency${amount.toLong()}"
-        } else {
-            "$currency${"%.2f".format(amount)}"
-        }
 }
