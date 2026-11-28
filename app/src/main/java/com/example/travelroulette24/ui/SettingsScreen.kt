@@ -62,6 +62,7 @@ fun SettingsScreen(
     var showLegalDialog by remember { mutableStateOf(false) }
     var showApiWizard by remember { mutableStateOf(false) }
     var showManualDialog by remember { mutableStateOf(false) }
+    var showTutorialDialog by remember { mutableStateOf(false) }
     var cacheClearedMessage by remember { mutableStateOf(false) }
     var quotaResetMessage by remember { mutableStateOf(false) }
     var quotaRefreshTick by remember { mutableIntStateOf(0) }
@@ -202,6 +203,7 @@ fun SettingsScreen(
                 },
                 onOpenWizard = { showApiWizard = true },
                 onOpenManual = { showManualDialog = true },
+                onOpenTutorial = { showTutorialDialog = true },
                 amadeusIsPaid = form.amadeusIsPaid,
                 amadeusQuota = amadeusQuota,
                 kiwiIsPaid = form.kiwiIsPaid,
@@ -370,7 +372,18 @@ fun SettingsScreen(
     }
 
     if (showManualDialog) {
-        ManualDialog(onDismiss = { showManualDialog = false }, onOpenWizard = { showApiWizard = true })
+        ManualDialog(
+            onDismiss = { showManualDialog = false },
+            onOpenWizard = { showApiWizard = true },
+            onOpenTutorial = { showTutorialDialog = true }
+        )
+    }
+
+    if (showTutorialDialog) {
+        TutorialDialog(
+            onDismiss = { showTutorialDialog = false },
+            onOpenWizard = { showApiWizard = true }
+        )
     }
 
     if (showLegalDialog) {

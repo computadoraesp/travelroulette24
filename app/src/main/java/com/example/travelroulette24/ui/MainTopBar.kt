@@ -63,6 +63,7 @@ internal fun MainTopBar(
     onOpenPriceAlert: () -> Unit,
     onOpenLuggage: () -> Unit,
     onOpenApiWizard: () -> Unit,
+    onOpenTutorial: () -> Unit = {},
     onOpenManual: () -> Unit,
     onOpenSettings: () -> Unit
 ) {
@@ -269,6 +270,20 @@ internal fun MainTopBar(
                                     onOpenApiWizard()
                                 },
                                 modifier = Modifier.testTag("open_api_wizard_header_button")
+                            )
+                            DropdownMenuItem(
+                                text = {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text("🎓", fontSize = 18.sp)
+                                        Spacer(modifier = Modifier.width(10.dp))
+                                        Text(stringResource(R.string.menu_item_tutorial))
+                                    }
+                                },
+                                onClick = {
+                                    showOverflowMenu = false
+                                    onOpenTutorial()
+                                },
+                                modifier = Modifier.testTag("open_tutorial_topbar_button")
                             )
                             DropdownMenuItem(
                                 text = {

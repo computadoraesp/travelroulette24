@@ -42,6 +42,7 @@ internal fun ModeAndQuotaSection(
     onActivatePublicProviders: () -> Unit,
     onOpenWizard: () -> Unit,
     onOpenManual: () -> Unit,
+    onOpenTutorial: () -> Unit = {},
     amadeusIsPaid: Boolean,
     amadeusQuota: ApiQuotaGovernor.QuotaStatus?,
     kiwiIsPaid: Boolean,
@@ -117,8 +118,8 @@ internal fun ModeAndQuotaSection(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             colors = CardDefaults.cardColors(
-                containerColor = if (isRealMode) MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.6f)
-                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                containerColor = if (isRealMode) MaterialTheme.colorScheme.tertiaryContainer
+                else MaterialTheme.colorScheme.surfaceVariant
             )
         ) {
             Row(
@@ -190,25 +191,41 @@ internal fun ModeAndQuotaSection(
         summary = stringResource(R.string.manual_dialog_subtitle),
         expandAllEpoch = expandAllEpoch,
         expandAllTarget = expandAllTarget,
-        containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f),
+        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
         testTag = "open_manual_card"
     ) {
         Text(
             text = stringResource(R.string.manual_dialog_subtitle),
             style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onTertiaryContainer
         )
         Spacer(modifier = Modifier.height(10.dp))
-        Button(
-            onClick = onOpenManual,
-            shape = RoundedCornerShape(10.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp)
-                .testTag("settings_open_manual_button")
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(stringResource(R.string.settings_open_manual_btn), fontWeight = FontWeight.Bold)
+            FilledTonalButton(
+                onClick = onOpenTutorial,
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(48.dp)
+                    .testTag("settings_open_tutorial_button")
+            ) {
+                Text("🎓 " + stringResource(R.string.tutorial_short_btn), fontWeight = FontWeight.Bold)
+            }
+            Button(
+                onClick = onOpenManual,
+                shape = RoundedCornerShape(10.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary),
+                modifier = Modifier
+                    .weight(1.2f)
+                    .height(48.dp)
+                    .testTag("settings_open_manual_button")
+            ) {
+                Text(stringResource(R.string.settings_open_manual_btn), fontWeight = FontWeight.Bold)
+            }
         }
     }
 

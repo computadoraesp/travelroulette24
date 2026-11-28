@@ -1,5 +1,6 @@
 package com.example.travelroulette24.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,9 +12,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -64,14 +67,15 @@ internal fun WishlistMatchBanner(
     val destCity = HubCoordinates.getCity(bestWishlistOffer.destinationHub)
     val bestFormatted = CurrencyHelper.formatPrice(bestWishlistOffer.totalPrice, currencyCode, currencyRate)
 
-    ElevatedCard(
+    Card(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() }
             .testTag("wishlist_match_banner"),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.65f)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.4f)),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer
         )
     ) {
         Row(
@@ -86,7 +90,7 @@ internal fun WishlistMatchBanner(
                 Text(
                     text = stringResource(R.string.wishlist_notification_title, destCity),
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.ExtraBold,
                     color = MaterialTheme.colorScheme.onErrorContainer
                 )
                 Text(
@@ -97,7 +101,8 @@ internal fun WishlistMatchBanner(
                         bestFormatted
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.85f)
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onErrorContainer
                 )
             }
         }
@@ -116,22 +121,28 @@ internal fun DealRadarBanner(
     val maxPriceDisplay = CurrencyHelper.convertAmount(alertConfig.maxPriceEur.toDouble(), currencyRate)
     val kmPerDisplay = CurrencyHelper.kmPerDisplayCurrency(alertConfig.minKmPerEur.toDouble(), currencyRate)
 
-    ElevatedCard(
-        modifier = Modifier.fillMaxWidth(),
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("deal_radar_active_banner"),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f)
-        )
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f)),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.tertiaryContainer
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
+                .padding(horizontal = 14.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text("🔔", fontSize = 24.sp)
@@ -140,7 +151,7 @@ internal fun DealRadarBanner(
                     Text(
                         text = stringResource(R.string.bargain_alert_banner_title),
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.ExtraBold,
                         color = MaterialTheme.colorScheme.onTertiaryContainer
                     )
                     Text(
@@ -163,7 +174,8 @@ internal fun DealRadarBanner(
                             )
                         },
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f)
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer
                     )
                 }
             }
@@ -175,10 +187,22 @@ internal fun DealRadarBanner(
                     Text(
                         text = if (onlyDealsFilter) stringResource(R.string.bargain_filter_all)
                         else stringResource(R.string.bargain_filter_view_deals),
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.ExtraBold
                     )
-                }
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    labelColor = MaterialTheme.colorScheme.onSurface,
+                    selectedContainerColor = MaterialTheme.colorScheme.tertiary,
+                    selectedLabelColor = MaterialTheme.colorScheme.onTertiary
+                ),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = onlyDealsFilter,
+                    borderColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.6f),
+                    selectedBorderColor = MaterialTheme.colorScheme.tertiary
+                )
             )
         }
     }

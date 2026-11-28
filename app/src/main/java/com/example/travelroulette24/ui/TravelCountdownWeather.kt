@@ -3,6 +3,7 @@ package com.example.travelroulette24.ui
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -24,6 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.travelroulette24.R
@@ -80,32 +82,49 @@ fun LiveDepartureCountdownBadge(
         targetValue = when {
             isDeparted -> MaterialTheme.colorScheme.surfaceVariant
             isImminent -> MaterialTheme.colorScheme.errorContainer
-            else -> MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.85f)
+            else -> MaterialTheme.colorScheme.tertiaryContainer
         },
         label = "countdown_bg"
     )
 
     val contentColor by animateColorAsState(
         targetValue = when {
-            isDeparted -> MaterialTheme.colorScheme.onSurfaceVariant
+            isDeparted -> MaterialTheme.colorScheme.onSurface
             isImminent -> MaterialTheme.colorScheme.onErrorContainer
             else -> MaterialTheme.colorScheme.onTertiaryContainer
         },
         label = "countdown_fg"
     )
 
+    val borderColor by animateColorAsState(
+        targetValue = when {
+            isDeparted -> MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+            isImminent -> MaterialTheme.colorScheme.error.copy(alpha = 0.55f)
+            else -> MaterialTheme.colorScheme.tertiary.copy(alpha = 0.55f)
+        },
+        label = "countdown_border"
+    )
+
+    val badgeShape = RoundedCornerShape(if (compact) 8.dp else 12.dp)
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(badgeShape)
             .background(containerColor)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            .border(1.dp, borderColor, badgeShape)
+            .padding(
+                horizontal = if (compact) 10.dp else 14.dp,
+                vertical = if (compact) 5.dp else 9.dp
+            ),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = displayText,
-            style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            color = contentColor
+            style = (if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleSmall)
+                .copy(fontFeatureSettings = "tnum"),
+            fontWeight = FontWeight.ExtraBold,
+            color = contentColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }

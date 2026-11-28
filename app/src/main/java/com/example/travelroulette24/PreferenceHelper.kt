@@ -178,6 +178,7 @@ object PreferenceHelper {
     private const val KEY_MIN_DISTANCE_VETO_ENABLED = "min_distance_veto_enabled"
     private const val KEY_MIN_DISTANCE_KM = "min_distance_km"
     private const val KEY_WEEKEND_MODE_ENABLED = "weekend_after_work_mode_enabled"
+    private const val KEY_TUTORIAL_COMPLETED = "interactive_tutorial_completed"
 
     fun getDepartureWindowHours(): Int {
         if (!::prefs.isInitialized) return 24
@@ -228,5 +229,13 @@ object PreferenceHelper {
     fun setWeekendModeEnabled(enabled: Boolean) {
         if (!::prefs.isInitialized) return
         prefs.edit { putBoolean(KEY_WEEKEND_MODE_ENABLED, enabled) }
+    }
+
+    fun isTutorialCompleted(): Boolean =
+        if (::prefs.isInitialized) prefs.getBoolean(KEY_TUTORIAL_COMPLETED, false) else false
+
+    fun setTutorialCompleted(completed: Boolean) {
+        if (!::prefs.isInitialized) return
+        prefs.edit { putBoolean(KEY_TUTORIAL_COMPLETED, completed) }
     }
 }

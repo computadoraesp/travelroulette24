@@ -52,6 +52,7 @@ import com.example.travelroulette24.R
 fun ManualDialog(
     onDismiss: () -> Unit,
     onOpenWizard: (() -> Unit)? = null,
+    onOpenTutorial: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
@@ -228,8 +229,27 @@ fun ManualDialog(
                 // Footer with Action Buttons
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    if (onOpenTutorial != null) {
+                        Button(
+                            onClick = {
+                                onDismiss()
+                                onOpenTutorial()
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .testTag("manual_open_tutorial_button"),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.tertiary
+                            )
+                        ) {
+                            Text("🎓 " + stringResource(R.string.tutorial_short_btn), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+
                     if (onOpenWizard != null) {
                         Button(
                             onClick = {
@@ -238,6 +258,7 @@ fun ManualDialog(
                             },
                             modifier = Modifier
                                 .weight(1f)
+                                .heightIn(min = 48.dp)
                                 .testTag("manual_open_wizard_button"),
                             shape = RoundedCornerShape(12.dp)
                         ) {
@@ -249,6 +270,7 @@ fun ManualDialog(
                         onClick = onDismiss,
                         modifier = Modifier
                             .weight(1f)
+                            .heightIn(min = 48.dp)
                             .testTag("manual_dialog_understood_button"),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(

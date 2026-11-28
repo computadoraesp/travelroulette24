@@ -45,6 +45,9 @@ fun MainDialogsHost(
     showUserManualDialog: Boolean,
     onDismissUserManual: () -> Unit,
     onOpenWizardFromManual: () -> Unit,
+    showTutorialDialog: Boolean = false,
+    onDismissTutorial: () -> Unit = {},
+    onOpenTutorial: () -> Unit = {},
     showFavoriteTripDialog: Boolean,
     onDismissFavoriteTrip: () -> Unit,
     onOpenFavoriteTrip: () -> Unit = {},
@@ -121,6 +124,14 @@ fun MainDialogsHost(
     if (showUserManualDialog) {
         ManualDialog(
             onDismiss = onDismissUserManual,
+            onOpenWizard = onOpenWizardFromManual,
+            onOpenTutorial = onOpenTutorial
+        )
+    }
+
+    if (showTutorialDialog) {
+        TutorialDialog(
+            onDismiss = onDismissTutorial,
             onOpenWizard = onOpenWizardFromManual
         )
     }

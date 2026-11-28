@@ -104,6 +104,7 @@ fun MainTravelScreen(
     var isRealModeState by remember { mutableStateOf(credentialsManager.isRealMode) }
     var showLuggageDialog by remember { mutableStateOf(false) }
     var showUserManualDialog by remember { mutableStateOf(false) }
+    var showTutorialDialog by remember { mutableStateOf(!PreferenceHelper.isTutorialCompleted()) }
     var filtersExpanded by remember { mutableStateOf(false) }
     val favoriteDestinations by PreferenceHelper.favoriteDestinationsFlow.collectAsState()
 
@@ -416,6 +417,7 @@ fun MainTravelScreen(
                 onOpenPriceAlert = { showPriceAlertDialog = true },
                 onOpenLuggage = { showLuggageDialog = true },
                 onOpenApiWizard = { showApiWizardMain = true },
+                onOpenTutorial = { showTutorialDialog = true },
                 onOpenManual = { showUserManualDialog = true },
                 onOpenSettings = { showSettingsScreen = true }
             )
@@ -500,6 +502,12 @@ fun MainTravelScreen(
         showUserManualDialog = showUserManualDialog,
         onDismissUserManual = { showUserManualDialog = false },
         onOpenWizardFromManual = { showApiWizardMain = true },
+        showTutorialDialog = showTutorialDialog,
+        onDismissTutorial = {
+            showTutorialDialog = false
+            PreferenceHelper.setTutorialCompleted(true)
+        },
+        onOpenTutorial = { showTutorialDialog = true },
         showFavoriteTripDialog = showFavoriteTripDialog,
         onDismissFavoriteTrip = { showFavoriteTripDialog = false },
         onOpenFavoriteTrip = { showFavoriteTripDialog = true },

@@ -12,6 +12,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
 
+import androidx.compose.ui.graphics.Color
+
 val LocalIsColorblindMode = staticCompositionLocalOf { false }
 
 private val DarkColorScheme = darkColorScheme(
@@ -25,9 +27,14 @@ private val DarkColorScheme = darkColorScheme(
     onSecondaryContainer = CoralOnSecondary,
     tertiary = EmeraldTertiaryContainer,
     onTertiary = EmeraldOnTertiaryContainer,
+    tertiaryContainer = Color(0xFF0F4C46),
+    onTertiaryContainer = Color(0xFFCCFBF1),
     background = DarkSurface,
+    onBackground = Color(0xFFF1F5F9),
     surface = DarkSurface,
-    surfaceVariant = DarkSurfaceVariant
+    onSurface = Color(0xFFF1F5F9),
+    surfaceVariant = DarkSurfaceVariant,
+    onSurfaceVariant = Color(0xFFCBD5E1)
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -41,9 +48,14 @@ private val LightColorScheme = lightColorScheme(
     onSecondaryContainer = CoralOnSecondaryContainer,
     tertiary = EmeraldTertiary,
     onTertiary = EmeraldOnTertiary,
+    tertiaryContainer = EmeraldTertiaryContainer,
+    onTertiaryContainer = EmeraldOnTertiaryContainer,
     background = LightSurface,
+    onBackground = Color(0xFF0F172A),
     surface = LightSurface,
-    surfaceVariant = LightSurfaceVariant
+    onSurface = Color(0xFF0F172A),
+    surfaceVariant = LightSurfaceVariant,
+    onSurfaceVariant = Color(0xFF334155)
 )
 
 enum class AppThemeMode {

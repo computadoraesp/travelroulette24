@@ -62,89 +62,100 @@ internal fun WinningHeaderBar(
     isSaved: Boolean,
     onToggleSave: (() -> Unit)?
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .scale(badgeScale)
-                .clip(RoundedCornerShape(12.dp))
-                .background(
-                    Brush.horizontalGradient(
-                        colors = listOf(
-                            MaterialTheme.colorScheme.secondaryContainer,
-                            MaterialTheme.colorScheme.tertiaryContainer
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .scale(badgeScale)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(
+                        Brush.horizontalGradient(
+                            colors = listOf(
+                                MaterialTheme.colorScheme.secondaryContainer,
+                                MaterialTheme.colorScheme.tertiaryContainer
+                            )
                         )
                     )
-                )
-                .padding(horizontal = 12.dp, vertical = 6.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("🏆", fontSize = 16.sp)
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = stringResource(R.string.badge_winner_title),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Black,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    letterSpacing = 0.5.sp
-                )
-            }
-        }
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            LiveDepartureCountdownBadge(
-                departureTimeIso = departureTimeIso,
-                modifier = Modifier.testTag("winning_live_countdown")
-            )
-
-            if (onToggleDesired != null) {
-                val wishlistCd = stringResource(R.string.cd_toggle_wishlist)
-                FilledTonalIconButton(
-                    onClick = onToggleDesired,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .semantics { contentDescription = wishlistCd }
-                        .testTag("toggle_desired_winning_card_button"),
-                    colors = IconButtonDefaults.filledTonalIconButtonColors(
-                        containerColor = if (isDesired) MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.85f)
-                        else MaterialTheme.colorScheme.surfaceVariant,
-                        contentColor = if (isDesired) MaterialTheme.colorScheme.error
-                        else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                ) {
-                    Text(if (isDesired) "❤️" else "🤍", fontSize = 15.sp)
-                }
-            }
-
-            if (onToggleSave != null) {
-                val favorite24hCd = stringResource(R.string.cd_toggle_favorite_24h)
-                FilledTonalIconButton(
-                    onClick = onToggleSave,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .semantics { contentDescription = favorite24hCd }
-                        .testTag("toggle_save_winning_card_button"),
-                    colors = IconButtonDefaults.filledTonalIconButtonColors(
-                        containerColor = if (isSaved) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.9f)
-                        else MaterialTheme.colorScheme.surfaceVariant,
-                        contentColor = if (isSaved) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                ) {
+                    .padding(horizontal = 12.dp, vertical = 7.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("🏆", fontSize = 16.sp)
+                    Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = if (isSaved) "⭐" else "☆",
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.Bold
+                        text = stringResource(R.string.badge_winner_title),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Black,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        letterSpacing = 0.5.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                if (onToggleDesired != null) {
+                    val wishlistCd = stringResource(R.string.cd_toggle_wishlist)
+                    FilledTonalIconButton(
+                        onClick = onToggleDesired,
+                        modifier = Modifier
+                            .size(44.dp)
+                            .semantics { contentDescription = wishlistCd }
+                            .testTag("toggle_desired_winning_card_button"),
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = if (isDesired) MaterialTheme.colorScheme.errorContainer
+                            else MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = if (isDesired) MaterialTheme.colorScheme.onErrorContainer
+                            else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    ) {
+                        Text(if (isDesired) "❤️" else "🤍", fontSize = 16.sp)
+                    }
+                }
+
+                if (onToggleSave != null) {
+                    val favorite24hCd = stringResource(R.string.cd_toggle_favorite_24h)
+                    FilledTonalIconButton(
+                        onClick = onToggleSave,
+                        modifier = Modifier
+                            .size(44.dp)
+                            .semantics { contentDescription = favorite24hCd }
+                            .testTag("toggle_save_winning_card_button"),
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = if (isSaved) MaterialTheme.colorScheme.primaryContainer
+                            else MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = if (isSaved) MaterialTheme.colorScheme.onPrimaryContainer
+                            else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    ) {
+                        Text(
+                            text = if (isSaved) "⭐" else "☆",
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
         }
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        LiveDepartureCountdownBadge(
+            departureTimeIso = departureTimeIso,
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("winning_live_countdown")
+        )
     }
 }
 
