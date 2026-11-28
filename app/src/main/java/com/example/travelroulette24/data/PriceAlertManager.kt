@@ -2,6 +2,7 @@ package com.example.travelroulette24.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import com.example.travelroulette24.PreferenceHelper
 import com.example.travelroulette24.engine.TravelIntelligenceEngine
 import com.example.travelroulette24.ui.HubCoordinates
@@ -64,7 +65,7 @@ class PriceAlertManager(context: Context) {
     fun updateConfig(newConfig: AlertConfig) {
         try {
             val serialized = json.encodeToString(newConfig)
-            prefs.edit().putString(KEY_ALERT_CONFIG, serialized).apply()
+            prefs.edit { putString(KEY_ALERT_CONFIG, serialized) }
         } catch (_: Exception) {
             // Gracefully ignore
         }

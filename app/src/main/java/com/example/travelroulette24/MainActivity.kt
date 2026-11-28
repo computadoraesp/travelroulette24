@@ -16,6 +16,7 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -64,7 +65,7 @@ class MainActivity : ComponentActivity() {
         private val prefs = context.getSharedPreferences("travel_budget_prefs", Context.MODE_PRIVATE)
         override fun load(): String? = prefs.getString("budget_json", null)
         override fun save(json: String) {
-            prefs.edit().putString("budget_json", json).apply()
+            prefs.edit { putString("budget_json", json) }
         }
     }
 

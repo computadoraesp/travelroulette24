@@ -1,6 +1,7 @@
 package com.example.travelroulette24.workers
 
 import android.content.Context
+import androidx.core.content.edit
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.example.travelroulette24.PreferenceHelper
@@ -31,7 +32,7 @@ class BackgroundDealAlertWorker(
         private val prefs = context.getSharedPreferences("travel_budget_prefs", Context.MODE_PRIVATE)
         override fun load(): String? = prefs.getString("budget_json", null)
         override fun save(json: String) {
-            prefs.edit().putString("budget_json", json).apply()
+            prefs.edit { putString("budget_json", json) }
         }
     }
 

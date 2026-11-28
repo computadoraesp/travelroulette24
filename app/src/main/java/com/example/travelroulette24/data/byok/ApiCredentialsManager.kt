@@ -2,6 +2,7 @@ package com.example.travelroulette24.data.byok
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import kotlinx.serialization.json.Json
 
 /**
@@ -25,7 +26,7 @@ class ApiCredentialsManager(context: Context) {
     // -------------------------------------------------------------
     var isRealMode: Boolean
         get() = prefs.getBoolean(KEY_IS_REAL_MODE, false) // Demo by default until Real Mode is enabled
-        set(value) = prefs.edit().putBoolean(KEY_IS_REAL_MODE, value).apply()
+        set(value) = prefs.edit { putBoolean(KEY_IS_REAL_MODE, value) }
 
     /**
      * Activates Real Mode with the built-in public JSON live provider (Open-HAFAS v6).
@@ -38,183 +39,183 @@ class ApiCredentialsManager(context: Context) {
 
     var amadeusApiKey: String
         get() = prefs.getString(KEY_AMADEUS_KEY, "").orEmpty()
-        set(value) = prefs.edit().putString(KEY_AMADEUS_KEY, value.trim()).apply()
+        set(value) = prefs.edit { putString(KEY_AMADEUS_KEY, value.trim()) }
 
     var amadeusApiSecret: String
         get() = prefs.getString(KEY_AMADEUS_SECRET, "").orEmpty()
-        set(value) = prefs.edit().putString(KEY_AMADEUS_SECRET, value.trim()).apply()
+        set(value) = prefs.edit { putString(KEY_AMADEUS_SECRET, value.trim()) }
 
     var kiwiApiKey: String
         get() = prefs.getString(KEY_KIWI_KEY, "").orEmpty()
-        set(value) = prefs.edit().putString(KEY_KIWI_KEY, value.trim()).apply()
+        set(value) = prefs.edit { putString(KEY_KIWI_KEY, value.trim()) }
 
     var rapidApiKey: String
         get() = prefs.getString(KEY_RAPIDAPI_KEY, "").orEmpty()
-        set(value) = prefs.edit().putString(KEY_RAPIDAPI_KEY, value.trim()).apply()
+        set(value) = prefs.edit { putString(KEY_RAPIDAPI_KEY, value.trim()) }
 
     var aviationStackKey: String
         get() = prefs.getString(KEY_AVIATION_KEY, "").orEmpty()
-        set(value) = prefs.edit().putString(KEY_AVIATION_KEY, value.trim()).apply()
+        set(value) = prefs.edit { putString(KEY_AVIATION_KEY, value.trim()) }
 
     var navitiaToken: String
         get() = prefs.getString(KEY_NAVITIA_TOKEN, "").orEmpty()
-        set(value) = prefs.edit().putString(KEY_NAVITIA_TOKEN, value.trim()).apply()
+        set(value) = prefs.edit { putString(KEY_NAVITIA_TOKEN, value.trim()) }
 
     var openHafasEnabled: Boolean
         get() = prefs.getBoolean(KEY_OPEN_HAFAS_ENABLED, true)
-        set(value) = prefs.edit().putBoolean(KEY_OPEN_HAFAS_ENABLED, value).apply()
+        set(value) = prefs.edit { putBoolean(KEY_OPEN_HAFAS_ENABLED, value) }
 
     var openTripMapKey: String
         get() = prefs.getString(KEY_OPENTRIPMAP_KEY, "").orEmpty()
-        set(value) = prefs.edit().putString(KEY_OPENTRIPMAP_KEY, value.trim()).apply()
+        set(value) = prefs.edit { putString(KEY_OPENTRIPMAP_KEY, value.trim()) }
 
     var unsplashKey: String
         get() = prefs.getString(KEY_UNSPLASH_KEY, "").orEmpty()
-        set(value) = prefs.edit().putString(KEY_UNSPLASH_KEY, value.trim()).apply()
+        set(value) = prefs.edit { putString(KEY_UNSPLASH_KEY, value.trim()) }
 
     var amadeusIsPaidTier: Boolean
         get() = prefs.getBoolean(KEY_AMADEUS_IS_PAID, false)
-        set(value) = prefs.edit().putBoolean(KEY_AMADEUS_IS_PAID, value).apply()
+        set(value) = prefs.edit { putBoolean(KEY_AMADEUS_IS_PAID, value) }
 
     var amadeusUseProduction: Boolean
         get() = prefs.getBoolean(KEY_AMADEUS_USE_PROD, false)
-        set(value) = prefs.edit().putBoolean(KEY_AMADEUS_USE_PROD, value).apply()
+        set(value) = prefs.edit { putBoolean(KEY_AMADEUS_USE_PROD, value) }
 
     var travelPayoutsToken: String
         get() = prefs.getString(KEY_TRAVELPAYOUTS_TOKEN, "").orEmpty()
-        set(value) = prefs.edit().putString(KEY_TRAVELPAYOUTS_TOKEN, value.trim()).apply()
+        set(value) = prefs.edit { putString(KEY_TRAVELPAYOUTS_TOKEN, value.trim()) }
 
     var kiwiIsPaidTier: Boolean
         get() = prefs.getBoolean(KEY_KIWI_IS_PAID, false)
-        set(value) = prefs.edit().putBoolean(KEY_KIWI_IS_PAID, value).apply()
+        set(value) = prefs.edit { putBoolean(KEY_KIWI_IS_PAID, value) }
 
     // -------------------------------------------------------------
     // ✈️ 1. CUSTOM API - AVIÓN (FLIGHT)
     // -------------------------------------------------------------
     var customFlightProviderName: String
         get() = prefs.getString(KEY_CUSTOM_FLIGHT_NAME, "My Flight Provider").orEmpty()
-        set(value) = prefs.edit().putString(KEY_CUSTOM_FLIGHT_NAME, value.trim()).apply()
+        set(value) = prefs.edit { putString(KEY_CUSTOM_FLIGHT_NAME, value.trim()) }
 
     var customFlightApiUrl: String
         get() = prefs.getString(KEY_CUSTOM_API_URL, "").orEmpty()
-        set(value) = prefs.edit().putString(KEY_CUSTOM_API_URL, value.trim()).apply()
+        set(value) = prefs.edit { putString(KEY_CUSTOM_API_URL, value.trim()) }
 
     var customFlightApiKey: String
         get() = prefs.getString(KEY_CUSTOM_API_KEY, "").orEmpty()
-        set(value) = prefs.edit().putString(KEY_CUSTOM_API_KEY, value.trim()).apply()
+        set(value) = prefs.edit { putString(KEY_CUSTOM_API_KEY, value.trim()) }
 
     var customFlightApiHeader: String
         get() = prefs.getString(KEY_CUSTOM_API_HEADER, "Authorization").orEmpty()
-        set(value) = prefs.edit().putString(KEY_CUSTOM_API_HEADER, value.trim()).apply()
+        set(value) = prefs.edit { putString(KEY_CUSTOM_API_HEADER, value.trim()) }
 
     var customFlightApiEnabled: Boolean
         get() = prefs.getBoolean(KEY_CUSTOM_FLIGHT_ENABLED, customFlightApiUrl.isNotBlank())
-        set(value) = prefs.edit().putBoolean(KEY_CUSTOM_FLIGHT_ENABLED, value).apply()
+        set(value) = prefs.edit { putBoolean(KEY_CUSTOM_FLIGHT_ENABLED, value) }
 
     var customFlightIsPaidTier: Boolean
         get() = prefs.getBoolean(KEY_CUSTOM_API_IS_PAID, false)
-        set(value) = prefs.edit().putBoolean(KEY_CUSTOM_API_IS_PAID, value).apply()
+        set(value) = prefs.edit { putBoolean(KEY_CUSTOM_API_IS_PAID, value) }
 
     var customFlightDailyLimit: Int
         get() = prefs.getInt(KEY_CUSTOM_API_DAILY_LIMIT, 50)
-        set(value) = prefs.edit().putInt(KEY_CUSTOM_API_DAILY_LIMIT, value).apply()
+        set(value) = prefs.edit { putInt(KEY_CUSTOM_API_DAILY_LIMIT, value) }
 
     var customFlightNotes: String
         get() = prefs.getString(KEY_CUSTOM_FLIGHT_NOTES, "").orEmpty()
-        set(value) = prefs.edit().putString(KEY_CUSTOM_FLIGHT_NOTES, value.trim()).apply()
+        set(value) = prefs.edit { putString(KEY_CUSTOM_FLIGHT_NOTES, value.trim()) }
 
     // -------------------------------------------------------------
     // 🚆 2. CUSTOM API - TREN (TRAIN)
     // -------------------------------------------------------------
     var customTrainProviderName: String
         get() = prefs.getString(KEY_CUSTOM_TRAIN_NAME, "My Train Provider").orEmpty()
-        set(value) = prefs.edit().putString(KEY_CUSTOM_TRAIN_NAME, value.trim()).apply()
+        set(value) = prefs.edit { putString(KEY_CUSTOM_TRAIN_NAME, value.trim()) }
 
     var customTrainApiUrl: String
         get() = prefs.getString(KEY_CUSTOM_TRAIN_URL, "").orEmpty()
-        set(value) = prefs.edit().putString(KEY_CUSTOM_TRAIN_URL, value.trim()).apply()
+        set(value) = prefs.edit { putString(KEY_CUSTOM_TRAIN_URL, value.trim()) }
 
     var customTrainApiKey: String
         get() = prefs.getString(KEY_CUSTOM_TRAIN_KEY, "").orEmpty()
-        set(value) = prefs.edit().putString(KEY_CUSTOM_TRAIN_KEY, value.trim()).apply()
+        set(value) = prefs.edit { putString(KEY_CUSTOM_TRAIN_KEY, value.trim()) }
 
     var customTrainApiHeader: String
         get() = prefs.getString(KEY_CUSTOM_TRAIN_HEADER, "X-Api-Key").orEmpty()
-        set(value) = prefs.edit().putString(KEY_CUSTOM_TRAIN_HEADER, value.trim()).apply()
+        set(value) = prefs.edit { putString(KEY_CUSTOM_TRAIN_HEADER, value.trim()) }
 
     var customTrainApiEnabled: Boolean
         get() = prefs.getBoolean(KEY_CUSTOM_TRAIN_ENABLED, customTrainApiUrl.isNotBlank())
-        set(value) = prefs.edit().putBoolean(KEY_CUSTOM_TRAIN_ENABLED, value).apply()
+        set(value) = prefs.edit { putBoolean(KEY_CUSTOM_TRAIN_ENABLED, value) }
 
     var customTrainIsPaidTier: Boolean
         get() = prefs.getBoolean(KEY_CUSTOM_TRAIN_IS_PAID, false)
-        set(value) = prefs.edit().putBoolean(KEY_CUSTOM_TRAIN_IS_PAID, value).apply()
+        set(value) = prefs.edit { putBoolean(KEY_CUSTOM_TRAIN_IS_PAID, value) }
 
     var customTrainDailyLimit: Int
         get() = prefs.getInt(KEY_CUSTOM_TRAIN_DAILY_LIMIT, 50)
-        set(value) = prefs.edit().putInt(KEY_CUSTOM_TRAIN_DAILY_LIMIT, value).apply()
+        set(value) = prefs.edit { putInt(KEY_CUSTOM_TRAIN_DAILY_LIMIT, value) }
 
     var customTrainNotes: String
         get() = prefs.getString(KEY_CUSTOM_TRAIN_NOTES, "").orEmpty()
-        set(value) = prefs.edit().putString(KEY_CUSTOM_TRAIN_NOTES, value.trim()).apply()
+        set(value) = prefs.edit { putString(KEY_CUSTOM_TRAIN_NOTES, value.trim()) }
 
     // -------------------------------------------------------------
     // 🚢 3. CUSTOM API - BARCO / FERRY (BOAT)
     // -------------------------------------------------------------
     var customBoatProviderName: String
         get() = prefs.getString(KEY_CUSTOM_BOAT_NAME, "My Boat Provider").orEmpty()
-        set(value) = prefs.edit().putString(KEY_CUSTOM_BOAT_NAME, value.trim()).apply()
+        set(value) = prefs.edit { putString(KEY_CUSTOM_BOAT_NAME, value.trim()) }
 
     var customBoatApiUrl: String
         get() = prefs.getString(KEY_CUSTOM_BOAT_URL, "").orEmpty()
-        set(value) = prefs.edit().putString(KEY_CUSTOM_BOAT_URL, value.trim()).apply()
+        set(value) = prefs.edit { putString(KEY_CUSTOM_BOAT_URL, value.trim()) }
 
     var customBoatApiKey: String
         get() = prefs.getString(KEY_CUSTOM_BOAT_KEY, "").orEmpty()
-        set(value) = prefs.edit().putString(KEY_CUSTOM_BOAT_KEY, value.trim()).apply()
+        set(value) = prefs.edit { putString(KEY_CUSTOM_BOAT_KEY, value.trim()) }
 
     var customBoatApiHeader: String
         get() = prefs.getString(KEY_CUSTOM_BOAT_HEADER, "Authorization").orEmpty()
-        set(value) = prefs.edit().putString(KEY_CUSTOM_BOAT_HEADER, value.trim()).apply()
+        set(value) = prefs.edit { putString(KEY_CUSTOM_BOAT_HEADER, value.trim()) }
 
     var customBoatApiEnabled: Boolean
         get() = prefs.getBoolean(KEY_CUSTOM_BOAT_ENABLED, customBoatApiUrl.isNotBlank())
-        set(value) = prefs.edit().putBoolean(KEY_CUSTOM_BOAT_ENABLED, value).apply()
+        set(value) = prefs.edit { putBoolean(KEY_CUSTOM_BOAT_ENABLED, value) }
 
     var customBoatIsPaidTier: Boolean
         get() = prefs.getBoolean(KEY_CUSTOM_BOAT_IS_PAID, false)
-        set(value) = prefs.edit().putBoolean(KEY_CUSTOM_BOAT_IS_PAID, value).apply()
+        set(value) = prefs.edit { putBoolean(KEY_CUSTOM_BOAT_IS_PAID, value) }
 
     var customBoatDailyLimit: Int
         get() = prefs.getInt(KEY_CUSTOM_BOAT_DAILY_LIMIT, 50)
-        set(value) = prefs.edit().putInt(KEY_CUSTOM_BOAT_DAILY_LIMIT, value).apply()
+        set(value) = prefs.edit { putInt(KEY_CUSTOM_BOAT_DAILY_LIMIT, value) }
 
     var customBoatNotes: String
         get() = prefs.getString(KEY_CUSTOM_BOAT_NOTES, "").orEmpty()
-        set(value) = prefs.edit().putString(KEY_CUSTOM_BOAT_NOTES, value.trim()).apply()
+        set(value) = prefs.edit { putString(KEY_CUSTOM_BOAT_NOTES, value.trim()) }
 
     // Google Gemini AI for 24h itineraries & travel intelligence
     var geminiApiKey: String
         get() = prefs.getString(KEY_GEMINI_KEY, "").orEmpty()
-        set(value) = prefs.edit().putString(KEY_GEMINI_KEY, value.trim()).apply()
+        set(value) = prefs.edit { putString(KEY_GEMINI_KEY, value.trim()) }
 
     // ExchangeRate API for real-time currency conversion
     var exchangeRateKey: String
         get() = prefs.getString(KEY_EXCHANGE_RATE_KEY, "").orEmpty()
-        set(value) = prefs.edit().putString(KEY_EXCHANGE_RATE_KEY, value.trim()).apply()
+        set(value) = prefs.edit { putString(KEY_EXCHANGE_RATE_KEY, value.trim()) }
 
     // Collaborative Trip Hub backend endpoint URL (optional serverless URL)
     var tripHubUrl: String
         get() = prefs.getString(KEY_TRIP_HUB_URL, "").orEmpty()
-        set(value) = prefs.edit().putString(KEY_TRIP_HUB_URL, value.trim().trimEnd('/')).apply()
+        set(value) = prefs.edit { putString(KEY_TRIP_HUB_URL, value.trim().trimEnd('/')) }
 
     var currency: String
         get() = prefs.getString(KEY_CURRENCY, "EUR").orEmpty()
-        set(value) = prefs.edit().putString(KEY_CURRENCY, value).apply()
+        set(value) = prefs.edit { putString(KEY_CURRENCY, value) }
 
     var searchRadiusKm: Int
         get() = prefs.getInt(KEY_RADIUS_KM, 100)
-        set(value) = prefs.edit().putInt(KEY_RADIUS_KM, value).apply()
+        set(value) = prefs.edit { putInt(KEY_RADIUS_KM, value) }
 
     // -------------------------------------------------------------
     // Advanced Multi-Provider Store & Helpers
@@ -301,48 +302,48 @@ class ApiCredentialsManager(context: Context) {
     fun hasCustomBoat(): Boolean = customBoatApiUrl.isNotBlank() && customBoatApiEnabled
 
     fun clearAllKeys() {
-        prefs.edit()
-            .remove(KEY_AMADEUS_KEY)
-            .remove(KEY_AMADEUS_SECRET)
-            .remove(KEY_AMADEUS_IS_PAID)
-            .remove(KEY_AMADEUS_USE_PROD)
-            .remove(KEY_TRAVELPAYOUTS_TOKEN)
-            .remove(KEY_KIWI_KEY)
-            .remove(KEY_KIWI_IS_PAID)
-            .remove(KEY_RAPIDAPI_KEY)
-            .remove(KEY_AVIATION_KEY)
-            .remove(KEY_NAVITIA_TOKEN)
-            .remove(KEY_OPENTRIPMAP_KEY)
-            .remove(KEY_UNSPLASH_KEY)
-            .remove(KEY_CUSTOM_API_URL)
-            .remove(KEY_CUSTOM_API_KEY)
-            .remove(KEY_CUSTOM_API_HEADER)
-            .remove(KEY_CUSTOM_API_IS_PAID)
-            .remove(KEY_CUSTOM_API_DAILY_LIMIT)
-            .remove(KEY_CUSTOM_FLIGHT_NAME)
-            .remove(KEY_CUSTOM_FLIGHT_ENABLED)
-            .remove(KEY_CUSTOM_FLIGHT_NOTES)
-            .remove(KEY_CUSTOM_TRAIN_NAME)
-            .remove(KEY_CUSTOM_TRAIN_URL)
-            .remove(KEY_CUSTOM_TRAIN_KEY)
-            .remove(KEY_CUSTOM_TRAIN_HEADER)
-            .remove(KEY_CUSTOM_TRAIN_ENABLED)
-            .remove(KEY_CUSTOM_TRAIN_IS_PAID)
-            .remove(KEY_CUSTOM_TRAIN_DAILY_LIMIT)
-            .remove(KEY_CUSTOM_TRAIN_NOTES)
-            .remove(KEY_CUSTOM_BOAT_NAME)
-            .remove(KEY_CUSTOM_BOAT_URL)
-            .remove(KEY_CUSTOM_BOAT_KEY)
-            .remove(KEY_CUSTOM_BOAT_HEADER)
-            .remove(KEY_CUSTOM_BOAT_ENABLED)
-            .remove(KEY_CUSTOM_BOAT_IS_PAID)
-            .remove(KEY_CUSTOM_BOAT_DAILY_LIMIT)
-            .remove(KEY_CUSTOM_BOAT_NOTES)
-            .remove(KEY_CUSTOM_PROVIDERS_JSON)
-            .remove(KEY_GEMINI_KEY)
-            .remove(KEY_EXCHANGE_RATE_KEY)
-            .remove(KEY_TRIP_HUB_URL)
-            .apply()
+        prefs.edit {
+            remove(KEY_AMADEUS_KEY)
+            remove(KEY_AMADEUS_SECRET)
+            remove(KEY_AMADEUS_IS_PAID)
+            remove(KEY_AMADEUS_USE_PROD)
+            remove(KEY_TRAVELPAYOUTS_TOKEN)
+            remove(KEY_KIWI_KEY)
+            remove(KEY_KIWI_IS_PAID)
+            remove(KEY_RAPIDAPI_KEY)
+            remove(KEY_AVIATION_KEY)
+            remove(KEY_NAVITIA_TOKEN)
+            remove(KEY_OPENTRIPMAP_KEY)
+            remove(KEY_UNSPLASH_KEY)
+            remove(KEY_CUSTOM_API_URL)
+            remove(KEY_CUSTOM_API_KEY)
+            remove(KEY_CUSTOM_API_HEADER)
+            remove(KEY_CUSTOM_API_IS_PAID)
+            remove(KEY_CUSTOM_API_DAILY_LIMIT)
+            remove(KEY_CUSTOM_FLIGHT_NAME)
+            remove(KEY_CUSTOM_FLIGHT_ENABLED)
+            remove(KEY_CUSTOM_FLIGHT_NOTES)
+            remove(KEY_CUSTOM_TRAIN_NAME)
+            remove(KEY_CUSTOM_TRAIN_URL)
+            remove(KEY_CUSTOM_TRAIN_KEY)
+            remove(KEY_CUSTOM_TRAIN_HEADER)
+            remove(KEY_CUSTOM_TRAIN_ENABLED)
+            remove(KEY_CUSTOM_TRAIN_IS_PAID)
+            remove(KEY_CUSTOM_TRAIN_DAILY_LIMIT)
+            remove(KEY_CUSTOM_TRAIN_NOTES)
+            remove(KEY_CUSTOM_BOAT_NAME)
+            remove(KEY_CUSTOM_BOAT_URL)
+            remove(KEY_CUSTOM_BOAT_KEY)
+            remove(KEY_CUSTOM_BOAT_HEADER)
+            remove(KEY_CUSTOM_BOAT_ENABLED)
+            remove(KEY_CUSTOM_BOAT_IS_PAID)
+            remove(KEY_CUSTOM_BOAT_DAILY_LIMIT)
+            remove(KEY_CUSTOM_BOAT_NOTES)
+            remove(KEY_CUSTOM_PROVIDERS_JSON)
+            remove(KEY_GEMINI_KEY)
+            remove(KEY_EXCHANGE_RATE_KEY)
+            remove(KEY_TRIP_HUB_URL)
+        }
     }
 
     fun hasAnyFlightKey(): Boolean =

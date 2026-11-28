@@ -2,6 +2,7 @@ package com.example.travelroulette24
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import com.example.travelroulette24.ui.HubCoordinates
 import com.example.travelroulette24.ui.theme.AppThemeMode
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,7 +37,7 @@ object PreferenceHelper {
         prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         // Ensure an organizer ID exists
         if (!prefs.contains(KEY_ORGANIZER_ID)) {
-            prefs.edit().putString(KEY_ORGANIZER_ID, UUID.randomUUID().toString()).apply()
+            prefs.edit { putString(KEY_ORGANIZER_ID, UUID.randomUUID().toString()) }
         }
         _themeModeFlow.value = getThemeMode()
         _favoriteDestinationsFlow.value = getFavoriteDestinations()
@@ -52,7 +53,7 @@ object PreferenceHelper {
     fun setThemeMode(mode: AppThemeMode) {
         _themeModeFlow.value = mode
         if (::prefs.isInitialized) {
-            prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
+            prefs.edit { putString(KEY_THEME_MODE, mode.name) }
         }
     }
 
@@ -77,7 +78,7 @@ object PreferenceHelper {
             .toSet()
             .ifEmpty { validModes }
         if (::prefs.isInitialized) {
-            prefs.edit().putString(KEY_SELECTED_TRANSPORT_MODES, normalized.joinToString(",")).apply()
+            prefs.edit { putString(KEY_SELECTED_TRANSPORT_MODES, normalized.joinToString(",")) }
         }
     }
 
@@ -88,16 +89,16 @@ object PreferenceHelper {
         if (::prefs.isInitialized) prefs.getString(KEY_SORT_OPTION, defaultName) ?: defaultName else defaultName
 
     fun setSortOptionName(name: String) {
-        if (::prefs.isInitialized) prefs.edit().putString(KEY_SORT_OPTION, name).apply()
+        if (::prefs.isInitialized) prefs.edit { putString(KEY_SORT_OPTION, name) }
     }
 
     fun saveLastKnownOrigin(city: String, lat: Double, lon: Double) {
         if (!::prefs.isInitialized || city.isBlank()) return
-        prefs.edit()
-            .putString(KEY_ORIGIN_CITY, city)
-            .putString(KEY_ORIGIN_LAT, lat.toString())
-            .putString(KEY_ORIGIN_LON, lon.toString())
-            .apply()
+        prefs.edit {
+            putString(KEY_ORIGIN_CITY, city)
+            putString(KEY_ORIGIN_LAT, lat.toString())
+            putString(KEY_ORIGIN_LON, lon.toString())
+        }
     }
 
     fun getLastKnownOrigin(): Triple<String, Double, Double>? {
@@ -118,7 +119,7 @@ object PreferenceHelper {
         val normalized = hubs.map { it.trim().uppercase() }.filter { it.isNotBlank() }.distinct().take(3)
         _favoriteDestinationsFlow.value = normalized
         if (!::prefs.isInitialized) return
-        prefs.edit().putString("favorite_destinations_csv", normalized.joinToString(",")).apply()
+        prefs.edit { putString("favorite_destinations_csv", normalized.joinToString(",")) }
     }
 
     fun isDestinationDesired(destinationHub: String, favorites: List<String> = _favoriteDestinationsFlow.value): Boolean {
@@ -154,7 +155,7 @@ object PreferenceHelper {
 
     fun setFavoriteTolerancePercent(percent: Int) {
         if (!::prefs.isInitialized) return
-        prefs.edit().putInt("favorite_tolerance_pct", percent.coerceIn(5, 40)).apply()
+        prefs.edit { putInt("favorite_tolerance_pct", percent.coerceIn(5, 40)) }
     }
 
     fun getPassengers(): Int =
@@ -162,7 +163,7 @@ object PreferenceHelper {
 
     fun setPassengers(count: Int) {
         if (!::prefs.isInitialized) return
-        prefs.edit().putInt("travel_passengers", count.coerceIn(1, 10)).apply()
+        prefs.edit { putInt("travel_passengers", count.coerceIn(1, 10)) }
     }
 
     fun getTravelMode(): String =
@@ -170,7 +171,7 @@ object PreferenceHelper {
 
     fun setTravelMode(mode: String) {
         if (!::prefs.isInitialized) return
-        prefs.edit().putString("travel_mode", mode).apply()
+        prefs.edit { putString("travel_mode", mode) }
     }
 
     private const val KEY_EXCLUDED_ORIGIN_HUBS = "excluded_origin_hubs_csv"
@@ -187,7 +188,7 @@ object PreferenceHelper {
     fun setDepartureWindowHours(hours: Int) {
         if (!::prefs.isInitialized) return
         val normalized = if (hours in setOf(24, 48, 72)) hours else 24
-        prefs.edit().putInt("departure_window_hours", normalized).apply()
+        prefs.edit { putInt("departure_window_hours", normalized) }
     }
 
     fun getExcludedOriginHubs(): Set<String> {
@@ -202,7 +203,7 @@ object PreferenceHelper {
     fun setExcludedOriginHubs(hubs: Set<String>) {
         if (!::prefs.isInitialized) return
         val normalized = hubs.map { it.trim() }.filter { it.isNotBlank() }.distinct()
-        prefs.edit().putString(KEY_EXCLUDED_ORIGIN_HUBS, normalized.joinToString(",")).apply()
+        prefs.edit { putString(KEY_EXCLUDED_ORIGIN_HUBS, normalized.joinToString(",")) }
     }
 
     fun isMinDistanceVetoEnabled(): Boolean =
@@ -210,7 +211,7 @@ object PreferenceHelper {
 
     fun setMinDistanceVetoEnabled(enabled: Boolean) {
         if (!::prefs.isInitialized) return
-        prefs.edit().putBoolean(KEY_MIN_DISTANCE_VETO_ENABLED, enabled).apply()
+        prefs.edit { putBoolean(KEY_MIN_DISTANCE_VETO_ENABLED, enabled) }
     }
 
     fun getMinDistanceKm(): Int =
@@ -218,7 +219,7 @@ object PreferenceHelper {
 
     fun setMinDistanceKm(km: Int) {
         if (!::prefs.isInitialized) return
-        prefs.edit().putInt(KEY_MIN_DISTANCE_KM, km.coerceIn(100, 5000)).apply()
+        prefs.edit { putInt(KEY_MIN_DISTANCE_KM, km.coerceIn(100, 5000)) }
     }
 
     fun isWeekendModeEnabled(): Boolean =
@@ -226,6 +227,6 @@ object PreferenceHelper {
 
     fun setWeekendModeEnabled(enabled: Boolean) {
         if (!::prefs.isInitialized) return
-        prefs.edit().putBoolean(KEY_WEEKEND_MODE_ENABLED, enabled).apply()
+        prefs.edit { putBoolean(KEY_WEEKEND_MODE_ENABLED, enabled) }
     }
 }

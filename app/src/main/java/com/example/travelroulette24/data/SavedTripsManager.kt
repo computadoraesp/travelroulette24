@@ -2,6 +2,7 @@ package com.example.travelroulette24.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import com.example.travelroulette24.engine.TravelIntelligenceEngine
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -39,7 +40,7 @@ class SavedTripsManager(context: Context) {
     private fun persistTrips(list: List<TravelIntelligenceEngine.ResultItem>) {
         try {
             val serialized = json.encodeToString(list)
-            prefs.edit().putString(KEY_SAVED_TRIPS, serialized).apply()
+            prefs.edit { putString(KEY_SAVED_TRIPS, serialized) }
         } catch (e: Exception) {
             // Log or ignore gracefully
         }

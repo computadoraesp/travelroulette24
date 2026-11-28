@@ -2,6 +2,7 @@ package com.example.travelroulette24.data.byok
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import kotlinx.serialization.json.JsonArray
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -92,10 +93,10 @@ class ApiQuotaGovernor(context: Context) {
         val currentDay = prefs.getInt(todayKey, 0) + 1
         val currentMonth = prefs.getInt(monthKey, 0) + 1
 
-        prefs.edit()
-            .putInt(todayKey, currentDay)
-            .putInt(monthKey, currentMonth)
-            .apply()
+        prefs.edit {
+            putInt(todayKey, currentDay)
+            putInt(monthKey, currentMonth)
+        }
     }
 
     /**
@@ -158,7 +159,10 @@ class ApiQuotaGovernor(context: Context) {
     fun resetStats(provider: String) {
         val todayKey = "quota_day_${provider}_$todayString"
         val monthKey = "quota_month_${provider}_$currentMonthString"
-        prefs.edit().remove(todayKey).remove(monthKey).apply()
+        prefs.edit {
+            remove(todayKey)
+            remove(monthKey)
+        }
     }
 
     private fun getTodayCount(provider: String): Int {
