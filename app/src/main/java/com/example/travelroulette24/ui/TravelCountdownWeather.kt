@@ -37,7 +37,7 @@ data class DestinationWeather(
     val icon: String,
     val condition: String,
     val isLive: Boolean = false,
-    @StringRes val conditionRes: Int? = null
+    @param:StringRes val conditionRes: Int? = null
 )
 
 /**

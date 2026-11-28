@@ -21,11 +21,15 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.Clipboard
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -33,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.travelroulette24.R
 import com.example.travelroulette24.data.byok.ApiCredentialsManager
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun ApiWizardStepContent(
@@ -56,7 +61,9 @@ internal fun ApiWizardStepContent(
     credentialsManager: ApiCredentialsManager,
     onCompleted: () -> Unit
 ) {
-    val clipboardManager = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
 
     when (currentStep) {
         1 -> {
@@ -79,8 +86,10 @@ internal fun ApiWizardStepContent(
                 label = stringResource(R.string.wizard_step1_key_label),
                 tag = "wizard_amadeus_key",
                 onPaste = {
-                    val clip = clipboardManager.getText()?.text?.trim()
-                    if (!clip.isNullOrBlank()) onAmadeusKeyChange(clip)
+                    coroutineScope.launch {
+                        val clip = readTrimmedClipboardText(clipboard, context)
+                        if (!clip.isNullOrBlank()) onAmadeusKeyChange(clip)
+                    }
                 }
             )
             PasteableCredentialRow(
@@ -89,8 +98,10 @@ internal fun ApiWizardStepContent(
                 label = stringResource(R.string.wizard_step1_secret_label),
                 tag = "wizard_amadeus_secret",
                 onPaste = {
-                    val clip = clipboardManager.getText()?.text?.trim()
-                    if (!clip.isNullOrBlank()) onAmadeusSecretChange(clip)
+                    coroutineScope.launch {
+                        val clip = readTrimmedClipboardText(clipboard, context)
+                        if (!clip.isNullOrBlank()) onAmadeusSecretChange(clip)
+                    }
                 }
             )
             ConnectionTestWidget(isTesting = isTestingConnection, testResult = testResultStatus, onTest = onTestAmadeus)
@@ -115,8 +126,10 @@ internal fun ApiWizardStepContent(
                 label = stringResource(R.string.wizard_step2_key_label),
                 tag = "wizard_kiwi_key",
                 onPaste = {
-                    val clip = clipboardManager.getText()?.text?.trim()
-                    if (!clip.isNullOrBlank()) onKiwiKeyChange(clip)
+                    coroutineScope.launch {
+                        val clip = readTrimmedClipboardText(clipboard, context)
+                        if (!clip.isNullOrBlank()) onKiwiKeyChange(clip)
+                    }
                 }
             )
             ConnectionTestWidget(isTesting = isTestingConnection, testResult = testResultStatus, onTest = onTestKiwi)
@@ -141,8 +154,10 @@ internal fun ApiWizardStepContent(
                 label = stringResource(R.string.wizard_step3_key_label),
                 tag = "wizard_gemini_key",
                 onPaste = {
-                    val clip = clipboardManager.getText()?.text?.trim()
-                    if (!clip.isNullOrBlank()) onGeminiKeyChange(clip)
+                    coroutineScope.launch {
+                        val clip = readTrimmedClipboardText(clipboard, context)
+                        if (!clip.isNullOrBlank()) onGeminiKeyChange(clip)
+                    }
                 }
             )
             ConnectionTestWidget(isTesting = isTestingConnection, testResult = testResultStatus, onTest = onTestGemini)
@@ -450,4 +465,13 @@ private fun ConnectionTestWidget(
             }
         }
     }
+}
+
+private suspend fun readTrimmedClipboardText(
+    clipboard: Clipboard,
+    context: Context
+): String? {
+    val clipData = clipboard.getClipEntry()?.clipData ?: return null
+    if (clipData.itemCount <= 0) return null
+    return clipData.getItemAt(0)?.coerceToText(context)?.toString()?.trim()
 }
