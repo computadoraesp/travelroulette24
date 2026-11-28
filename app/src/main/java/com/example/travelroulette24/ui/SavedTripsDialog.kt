@@ -51,11 +51,11 @@ import com.example.travelroulette24.utils.TravelFormatUtils
 @Composable
 fun SavedTripsDialog(
     savedTrips: List<TravelIntelligenceEngine.ResultItem>,
-    currencyCode: String = CurrencyHelper.EUR,
-    currencyRate: Double = 1.0,
     onRemoveTrip: (TravelIntelligenceEngine.ResultItem) -> Unit,
     onDismiss: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    currencyCode: String = CurrencyHelper.EUR,
+    currencyRate: Double = 1.0
 ) {
     val context = LocalContext.current
 

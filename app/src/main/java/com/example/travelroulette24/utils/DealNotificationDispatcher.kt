@@ -135,11 +135,7 @@ object DealNotificationDispatcher {
             } else {
                 val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
                 if (vibrator?.hasVibrator() == true) {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                        vibrator.vibrate(VibrationEffect.createWaveform(timings, -1))
-                    } else {
-                        vibrator.vibrate(timings, -1)
-                    }
+                    vibrator.vibrate(VibrationEffect.createWaveform(timings, -1))
                 }
             }
         } catch (_: Exception) {
@@ -165,18 +161,16 @@ object DealNotificationDispatcher {
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
                 ?: return
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                val channel = NotificationChannel(
-                    CHANNEL_ID,
-                    context.getString(R.string.notification_channel_wishlist_name),
-                    NotificationManager.IMPORTANCE_HIGH
-                ).apply {
-                    description = context.getString(R.string.notification_channel_wishlist_desc)
-                    enableVibration(true)
-                    vibrationPattern = longArrayOf(0L, 120L, 80L, 180L)
-                }
-                manager.createNotificationChannel(channel)
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                context.getString(R.string.notification_channel_wishlist_name),
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = context.getString(R.string.notification_channel_wishlist_desc)
+                enableVibration(true)
+                vibrationPattern = longArrayOf(0L, 120L, 80L, 180L)
             }
+            manager.createNotificationChannel(channel)
 
             val launchIntent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP

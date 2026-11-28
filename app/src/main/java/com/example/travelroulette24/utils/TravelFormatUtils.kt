@@ -1,6 +1,6 @@
 package com.example.travelroulette24.utils
 
-import android.net.Uri
+import androidx.core.net.toUri
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -37,7 +37,7 @@ object TravelFormatUtils {
     fun extractCustomProviderName(deepLink: String): String? {
         return try {
             if (deepLink.contains("provider=")) {
-                Uri.parse(deepLink).getQueryParameter("provider")
+                deepLink.toUri().getQueryParameter("provider")
             } else null
         } catch (_: Exception) {
             null

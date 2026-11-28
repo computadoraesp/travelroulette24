@@ -60,6 +60,9 @@ fun CustomProvidersSection(
     onFlightIsPaidChange: (Boolean) -> Unit,
     customFlightDailyLimit: Int,
     onFlightDailyLimitChange: (Int) -> Unit,
+    customBoatDailyLimit: Int,
+    onBoatDailyLimitChange: (Int) -> Unit,
+    modifier: Modifier = Modifier,
     customFlightNotes: String = "",
     onFlightNotesChange: (String) -> Unit = {},
 
@@ -94,13 +97,10 @@ fun CustomProvidersSection(
     onBoatEnabledChange: (Boolean) -> Unit,
     customBoatIsPaid: Boolean,
     onBoatIsPaidChange: (Boolean) -> Unit,
-    customBoatDailyLimit: Int,
-    onBoatDailyLimitChange: (Int) -> Unit,
     customBoatNotes: String = "",
     onBoatNotesChange: (String) -> Unit = {},
 
-    byokTravelService: ByokTravelService? = null,
-    modifier: Modifier = Modifier
+    byokTravelService: ByokTravelService? = null
 ) {
     var selectedTabMode by remember { mutableStateOf(CustomTravelProvider.MODE_FLIGHT) }
     var showFormatInfo by remember { mutableStateOf(false) }

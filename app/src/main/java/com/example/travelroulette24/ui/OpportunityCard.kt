@@ -1,7 +1,6 @@
 package com.example.travelroulette24.ui
 
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -41,6 +40,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import com.example.travelroulette24.R
 import com.example.travelroulette24.engine.TravelIntelligenceEngine
 import com.example.travelroulette24.utils.CalendarHelper
@@ -51,6 +51,8 @@ import com.example.travelroulette24.utils.TravelFormatUtils
 @Composable
 fun OpportunityCard(
     item: TravelIntelligenceEngine.ResultItem,
+    onInviteFriends: (item: TravelIntelligenceEngine.ResultItem) -> Unit,
+    modifier: Modifier = Modifier,
     currencyCode: String = CurrencyHelper.EUR,
     currencyRate: Double = 1.0,
     isSaved: Boolean = false,
@@ -59,12 +61,10 @@ fun OpportunityCard(
     onToggleDesired: (() -> Unit)? = null,
     isBargainDeal: Boolean = false,
     onChainTravel: ((destinationHub: String) -> Unit)? = null,
-    onInviteFriends: (item: TravelIntelligenceEngine.ResultItem) -> Unit,
     showValueIndex: Boolean = false,
     isBestValue: Boolean = false,
     isSelectedForWinner: Boolean = false,
-    onInspectOnWinner: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    onInspectOnWinner: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val originCity = HubCoordinates.getCity(item.originHub)
@@ -368,7 +368,7 @@ fun OpportunityCard(
             // Primary Booking Button: Full-width, prominent, high contrast & ergonomic
             Button(
                 onClick = {
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(item.deepLink))
+                    val intent = Intent(Intent.ACTION_VIEW, item.deepLink.toUri())
                     context.startActivity(intent)
                 },
                 modifier = Modifier

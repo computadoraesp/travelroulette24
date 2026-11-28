@@ -199,7 +199,7 @@
     <string name="roulette_footer_selected">🎯 Destino seleccionado: %1$s</string>
     <string name="roulette_footer_ready">Toca \'Girar Ruleta\' para hacerla girar</string>
     <string name="sort_option_cheapest">Más barato</string>
-    <string name="sort_option_furthest">Más lejos (Km)</string>
+    <string name="sort_option_furthest">Más lejos (km)</string>
     <string name="sort_option_earliest">Salida inmediata</string>
     <string name="sort_desc_cheapest">Menor precio primero</string>
     <string name="sort_desc_furthest">Mayor distancia dentro del filtro/presupuesto</string>

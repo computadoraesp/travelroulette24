@@ -59,16 +59,16 @@ import kotlin.time.Duration.Companion.milliseconds
 @Composable
 fun PriceAlertDialog(
     currentConfig: PriceAlertManager.AlertConfig,
+    onSaveConfig: (PriceAlertManager.AlertConfig) -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
     favoriteDestinations: List<String> = PreferenceHelper.getFavoriteDestinations(),
     currentResults: List<TravelIntelligenceEngine.ResultItem> = emptyList(),
     historicalLowByHub: Map<String, Double> = emptyMap(),
     priceAlertManager: PriceAlertManager? = null,
     currencyCode: String = CurrencyHelper.EUR,
     currencyRate: Double = CurrencyHelper.fallbackRateFromEur(currencyCode),
-    onOpenFavorites: () -> Unit = {},
-    onSaveConfig: (PriceAlertManager.AlertConfig) -> Unit,
-    onDismiss: () -> Unit,
-    modifier: Modifier = Modifier
+    onOpenFavorites: () -> Unit = {}
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val safeRate = if (currencyRate > 0.0) currencyRate else 1.0

@@ -32,6 +32,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -73,7 +74,7 @@ fun TripHubDialog(
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     var centralized by remember { mutableStateOf(false) }
-    var requiredCount by remember { mutableStateOf(2) }
+    var requiredCount by remember { mutableIntStateOf(2) }
     var isCreating by remember { mutableStateOf(false) }
     var hubId by remember { mutableStateOf<String?>(null) }
     var shortUrl by remember { mutableStateOf<String?>(null) }

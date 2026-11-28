@@ -2,7 +2,6 @@ package com.example.travelroulette24.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -110,15 +109,13 @@ fun TravelRoulette24Theme(
                 LightColorScheme
             }
         }
-
-        else -> {}
     }
 
     CompositionLocalProvider(
         LocalIsColorblindMode provides (themeMode == AppThemeMode.COLORBLIND_OKABE_ITO)
     ) {
         MaterialTheme(
-            colorScheme = colorScheme as ColorScheme,
+            colorScheme = colorScheme,
             typography = Typography,
             content = content
         )

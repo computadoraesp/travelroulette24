@@ -51,9 +51,9 @@ import com.example.travelroulette24.R
 @Composable
 fun ManualDialog(
     onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
     onOpenWizard: (() -> Unit)? = null,
-    onOpenTutorial: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    onOpenTutorial: (() -> Unit)? = null
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
 

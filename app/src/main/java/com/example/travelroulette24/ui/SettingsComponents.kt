@@ -55,8 +55,8 @@ internal fun QuotaMetricBox(
     dailyBudget: Int,
     requestsMonth: Int,
     monthlyLimit: Int,
-    onResetStats: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onResetStats: (() -> Unit)? = null
 ) {
     Box(
         modifier = modifier

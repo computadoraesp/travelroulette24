@@ -41,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import com.example.travelroulette24.R
 import com.example.travelroulette24.data.byok.ApiCredentialsManager
 import com.example.travelroulette24.data.byok.ApiQuotaGovernor
@@ -100,7 +101,7 @@ fun SettingsScreen(
     }
 
     fun openUrl(url: String) {
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
     }
 
     val amadeusQuota = remember(quotaRefreshTick, form.amadeusIsPaid) {

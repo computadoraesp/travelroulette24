@@ -1,11 +1,7 @@
 package com.example.travelroulette24.ui
 
-import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
-import androidx.core.content.ContextCompat
 import com.example.travelroulette24.data.PriceAlertManager
 import com.example.travelroulette24.data.SavedTripsManager
 import com.example.travelroulette24.data.byok.ApiCredentialsManager
@@ -82,10 +78,8 @@ fun MainDialogsHost(
             onSaveConfig = { newConfig ->
                 priceAlertManager.updateConfig(newConfig)
                 DealAlertScheduler.syncSchedule(context)
-                if (newConfig.isEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                        onRequestNotificationPermission()
-                    }
+                if (newConfig.isEnabled) {
+                    onRequestNotificationPermission()
                 }
             },
             onDismiss = onDismissPriceAlert

@@ -3,7 +3,6 @@ package com.example.travelroulette24.ui
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -22,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import com.example.travelroulette24.MainActivity
 import com.example.travelroulette24.PreferenceHelper
 import com.example.travelroulette24.R
@@ -384,7 +384,7 @@ fun MainTravelScreen(
             onToggleSave = { savedTripsManager.toggleSave(winner) },
             isDesired = PreferenceHelper.isDestinationDesired(winner.destinationHub, favoriteDestinations),
             onToggleDesired = { handleToggleDesiredHub(winner.destinationHub) },
-            onBook = { deepLink -> context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(deepLink))) },
+            onBook = { deepLink -> context.startActivity(Intent(Intent.ACTION_VIEW, deepLink.toUri())) },
             onChainTravel = handleChainTravel,
             onInviteFriends = { selectedItemForHub = it },
             onSpinAgain = triggerSpinSearch,
@@ -472,7 +472,9 @@ fun MainTravelScreen(
         alertConfig = alertConfig,
         priceAlertManager = priceAlertManager,
         onRequestNotificationPermission = {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ) {
                 notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         },
@@ -515,6 +517,6 @@ fun MainTravelScreen(
         allResults = uiState.displayResults,
         historicalLowByHub = uiState.historicalLowByHub,
         onRefreshFavoriteSearch = { refreshWithCurrentFilters(uiState.mode, uiState.passengers, uiState.departureWindowHours, true) },
-        onBookFavoriteOffer = { deepLink -> context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(deepLink))) }
+        onBookFavoriteOffer = { deepLink -> context.startActivity(Intent(Intent.ACTION_VIEW, deepLink.toUri())) }
     )
 }

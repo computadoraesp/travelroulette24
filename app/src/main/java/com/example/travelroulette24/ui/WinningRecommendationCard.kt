@@ -64,6 +64,10 @@ import com.example.travelroulette24.utils.TravelFormatUtils
 @Composable
 fun WinningRecommendationCard(
     item: TravelIntelligenceEngine.ResultItem,
+    onBook: (deepLink: String) -> Unit,
+    onInviteFriends: (item: TravelIntelligenceEngine.ResultItem) -> Unit,
+    onSpinAgain: () -> Unit,
+    modifier: Modifier = Modifier,
     budget: BudgetGuardian.Budget? = null,
     currencyCode: String = CurrencyHelper.EUR,
     currencyRate: Double = 1.0,
@@ -82,12 +86,8 @@ fun WinningRecommendationCard(
     onToggleSave: (() -> Unit)? = null,
     isDesired: Boolean = false,
     onToggleDesired: (() -> Unit)? = null,
-    onBook: (deepLink: String) -> Unit,
     onChainTravel: ((destinationHub: String) -> Unit)? = null,
-    onInviteFriends: (item: TravelIntelligenceEngine.ResultItem) -> Unit,
-    onSpinAgain: () -> Unit,
-    onOpenLuggageChecklist: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    onOpenLuggageChecklist: (() -> Unit)? = null
 ) {
     val originCity = HubCoordinates.getCity(item.originHub)
     val destCity = HubCoordinates.getCity(item.destinationHub)

@@ -68,8 +68,8 @@ private data class TutorialStepContent(
 @Composable
 fun TutorialDialog(
     onDismiss: () -> Unit,
-    onOpenWizard: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenWizard: (() -> Unit)? = null
 ) {
     val steps = remember {
         listOf(
