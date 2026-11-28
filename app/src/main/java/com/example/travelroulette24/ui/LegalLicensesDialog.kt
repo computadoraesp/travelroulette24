@@ -92,7 +92,7 @@ fun LegalLicensesDialog(
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "TravelRoulette24 • v1.0",
+                                text = "TravelRoulette24 • v1.0.0",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

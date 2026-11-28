@@ -55,10 +55,10 @@ internal fun QuotaMetricBox(
     dailyBudget: Int,
     requestsMonth: Int,
     monthlyLimit: Int,
+    modifier: Modifier = Modifier,
     isDailyExhausted: Boolean = false,
     isMonthlyExhausted: Boolean = false,
     remainingDailyTokens: Int = (dailyBudget - requestsToday).coerceAtLeast(0),
-    modifier: Modifier = Modifier,
     onResetStats: (() -> Unit)? = null
 ) {
     val isExhausted = !isPaid && (isDailyExhausted || isMonthlyExhausted)

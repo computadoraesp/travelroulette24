@@ -10,6 +10,7 @@ import java.time.Instant
 class TravelIntelligenceEngineTest {
 
     private val now = Instant.parse("2026-09-20T12:00:00Z")
+    private val json = Json { ignoreUnknownKeys = true }
 
     private fun input(
         mode: String = "one_way",
@@ -112,7 +113,7 @@ class TravelIntelligenceEngineTest {
              {"originHub":"ORY","destinationHub":"MAD","min12Months":110.0,"min30Days":115.0,"average":180.0}]
         """.trimIndent()
         val out = TravelIntelligenceEngine.generate(input(mode = "one_way", options = opts, history = hist), now)
-        val parsed = Json { ignoreUnknownKeys = true }.decodeFromString(TravelIntelligenceEngine.EngineOutput.serializer(), out)
+        val parsed = json.decodeFromString(TravelIntelligenceEngine.EngineOutput.serializer(), out)
         assertEquals(2, parsed.results.size)
         // 99.0 <= 100.0 (min12Months) -> opportunity
         // 120.0 > 200.0 and > 110.0 -> not opportunity
@@ -211,7 +212,7 @@ class TravelIntelligenceEngineTest {
         """.trimIndent()
 
         val out = TravelIntelligenceEngine.generate(inputJson, now)
-        val parsed = Json { ignoreUnknownKeys = true }.decodeFromString(
+        val parsed = json.decodeFromString(
             TravelIntelligenceEngine.EngineOutput.serializer(),
             out
         )
@@ -256,7 +257,7 @@ class TravelIntelligenceEngineTest {
         }
         val allOpts = (flights + trains + ferries).joinToString(",")
         val out = TravelIntelligenceEngine.generate(input(mode = "one_way", options = "[$allOpts]"), now)
-        val parsed = Json { ignoreUnknownKeys = true }.decodeFromString(
+        val parsed = json.decodeFromString(
             TravelIntelligenceEngine.EngineOutput.serializer(),
             out
         )
