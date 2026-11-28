@@ -125,7 +125,7 @@
     <string name="wizard_step5_badge">Nouveauté</string>
     <string name="wizard_step6_title">6. Récapitulatif et Sauvegarde</string>
     <string name="wizard_step6_subtitle">Validation de vos connecteurs et activation du Mode Réel.</string>
-    <string name="wizard_step6_badge">100% Sur Appareil</string>
+    <string name="wizard_step6_badge" formatted="false">100% Sur Appareil</string>
     <string name="wizard_quick_mode_title">⚡ Pas de clés sous la main ?</string>
     <string name="wizard_quick_mode_desc">Activez le Mode Rapide : l\'application s\'appuiera sur Google Flights, Trainline et Ferryhopper sans inscription préalable.</string>
     <string name="wizard_btn_activate_public">🚀 Activer le Mode Réel Direct</string>
@@ -141,7 +141,7 @@
     <string name="manual_tab_chain">🔗 Enchaîner</string>
     <string name="manual_tab_appearance">🎨 Design</string>
     <string name="manual_roulette_title">Comment Fonctionne la Roulette 24h ?</string>
-    <string name="manual_roulette_body">1. Ville d\'Origine &amp; Terminaux Multiples : Le départ reste sur la ville de votre appareil (GPS/Réseau/IP). Seulement si votre zone compte 2+ aéroports, gares ou ports, touchez les puces pour choisir lesquels inclure.\n2. Modes de Transport : Combinez ✈️ Avion, 🚆 Train et ⛴️ Bateau librement (trèfle 🍀 si plusieurs actifs).\n3. Filtres &amp; Veto Kilométrique Optionnel : Aller Simple ou Aller-Retour (12h–120h), 1–4 passagers, fenêtre (24h/48h/72h), Budget Guardian adapté à votre devise et filtre de distance minimale (activable, appliqué si un historique couvre ce km).\n4. Tirage Frais : Chaque rotation efface la carte gagnante précédente et interroge les tarifs actuels (Amériques, Europe, Antarctique, monde) via le gouverneur de quota.</string>
+    <string name="manual_roulette_body">1. Ville d\'Origine &amp; Terminaux Multiples : Le départ reste sur la ville de votre appareil (GPS/Réseau/IP). Seulement si votre zone compte 2+ aéroports, gares ou ports, touchez les puces pour choisir lesquels inclure.\n2. Modes de Transport : Combinez ✈️ Avion, 🚆 Train et ⛴️ Bateau librement (trèfle 🍀 si plusieurs actifs).\n3. Filtres, Week-end &amp; Veto Kilométrique : Aller Simple ou Aller-Retour (12h–120h), 1–4 passagers, fenêtre (24h/48h/72h) ou Prochain Week-end (débloqué dès jeudi pour respecter la règle 24h : départ vendredi après le travail, retour dimanche soir ou lundi à l\'aube), Budget Guardian et filtre de distance minimale (si un historique couvre ce km).\n4. Tirage Frais : Chaque rotation efface la carte gagnante précédente et interroge les tarifs actuels (Amériques, Europe, Antarctique, monde) via le gouverneur de quota.</string>
     <string name="manual_modes_title">Mode Réel, APIs &amp; Simulation Démo</string>
     <string name="manual_modes_body">🟢 Mode Réel : Recherche vols, trains et bateaux dans le monde entier via comparateurs publics, découverte dynamique de terminaux (OpenStreetMap &amp; Open-Meteo), clés Amadeus / Kiwi / TravelPayouts / Navitia ou API JSON perso, avec gouverneur de quota.\n\n🧙 Assistant API : Depuis le menu ⋮ ou Réglages.\n✨ Itinéraire IA (Optionnel) : Avec clé Gemini sur la Carte Gagnante.\n\n⚪ Mode Démo : Testez chaque animation et itinéraire (Amériques, Europe, Antarctique) sans réseau.</string>
     <string name="manual_favorites_title">⭐ Favoris (24h) &amp; ❤️ Souhaits</string>
@@ -550,4 +550,9 @@
     <string name="min_distance_veto_active_format">Actif (≥ %1$d km) : validé par l\'historique des prix.</string>
     <string name="min_distance_veto_no_history_format">En attente d\'historique pour ≥ %1$d km.</string>
     <string name="min_distance_veto_slider_label">Distance minimale : ≥ %1$d km</string>
+    <string name="badge_weekend_mode">💼 Week-end</string>
+    <string name="weekend_mode_chip_available">💼 Prochain Week-end (Ven soir)</string>
+    <string name="weekend_mode_chip_locked">🔒 Prochain Week-end (Dès jeudi)</string>
+    <string name="weekend_mode_desc_available">Départ vendredi 17h–23h59 · Retour dimanche soir ou lundi à l\'aube avant le travail.</string>
+    <string name="weekend_mode_desc_locked">Disponible à partir du jeudi pour respecter la fenêtre spontanée de 24h.</string>
 </resources>

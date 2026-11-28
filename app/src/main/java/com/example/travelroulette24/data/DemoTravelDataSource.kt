@@ -3,6 +3,7 @@ package com.example.travelroulette24.data
 import com.example.travelroulette24.R
 import com.example.travelroulette24.ui.DestinationWeather
 import com.example.travelroulette24.ui.HubCoordinates
+import com.example.travelroulette24.engine.WeekendModeHelper
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -10,6 +11,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import java.time.Duration
 import java.time.Instant
+import java.time.ZoneId
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -58,10 +60,13 @@ object DemoTravelDataSource {
         stayMinHours: Int,
         stayMaxHours: Int,
         departureWindowHours: Int,
-        now: Instant = Instant.now()
+        now: Instant = Instant.now(),
+        weekendMode: Boolean = false,
+        zoneId: ZoneId = ZoneId.systemDefault()
     ): JsonArray {
         val generatedList = mutableListOf<JsonObject>()
         var count = 0
+        val weekendWindow = if (weekendMode) WeekendModeHelper.resolveWeekendWindow(now, zoneId) else null
 
         for (origin in originHubs) {
             val isTrainOrigin = origin in trainOrigins ||
@@ -94,14 +99,27 @@ object DemoTravelDataSource {
                 if (origin.equals(dest, ignoreCase = true)) continue
                 if (originCity.equals(HubCoordinates.getCity(dest), ignoreCase = true)) continue
                 count++
-                val windowMinutes = ((departureWindowHours - 1).coerceAtLeast(1) * 60)
-                val departureOffsetMinutes = 30 + (count * 45) % windowMinutes
-                val departure = now.plus(Duration.ofMinutes(departureOffsetMinutes.toLong()))
-                val returnTime = if (mode == "round_trip") {
-                    val span = (stayMaxHours - stayMinHours + 1).coerceAtLeast(1)
-                    val stayHours = stayMinHours + (count % span)
-                    departure.plus(Duration.ofHours(stayHours.toLong())).toString()
-                } else null
+
+                val departure: Instant
+                val returnTime: String?
+                if (weekendMode && weekendWindow != null) {
+                    val outSpanMinutes = Duration.between(weekendWindow.outboundStart, weekendWindow.outboundEnd)
+                        .toMinutes().coerceAtLeast(15L)
+                    departure = weekendWindow.outboundStart.plus(Duration.ofMinutes((count * 37L) % outSpanMinutes))
+                    val retSpanMinutes = Duration.between(weekendWindow.returnStart, weekendWindow.returnEnd)
+                        .toMinutes().coerceAtLeast(30L)
+                    val returnOffset = (60L + count * 53L) % retSpanMinutes
+                    returnTime = weekendWindow.returnStart.plus(Duration.ofMinutes(returnOffset)).toString()
+                } else {
+                    val windowMinutes = ((departureWindowHours - 1).coerceAtLeast(1) * 60)
+                    val departureOffsetMinutes = 30 + (count * 45) % windowMinutes
+                    departure = now.plus(Duration.ofMinutes(departureOffsetMinutes.toLong()))
+                    returnTime = if (mode == "round_trip") {
+                        val span = (stayMaxHours - stayMinHours + 1).coerceAtLeast(1)
+                        val stayHours = stayMinHours + (count % span)
+                        departure.plus(Duration.ofHours(stayHours.toLong())).toString()
+                    } else null
+                }
 
                 val distKm = HubCoordinates.calculateDistanceKm(origin, dest).coerceAtLeast(80)
                 val jitter = (count * 7) % 19

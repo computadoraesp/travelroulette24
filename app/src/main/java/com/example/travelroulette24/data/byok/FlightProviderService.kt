@@ -42,7 +42,10 @@ internal class FlightProviderService(
         originHubs: List<String>,
         cacheKey: String,
         departureWindowHours: Int = 24,
-        forceFresh: Boolean = false
+        forceFresh: Boolean = false,
+        mode: String = "one_way",
+        stayMinHours: Int = 24,
+        stayMaxHours: Int = 72
     ): JsonArray? {
         if (!forceFresh) {
             quotaGovernor?.getCachedOffers(cacheKey)?.takeIf { it.isNotEmpty() }?.let { return it }
@@ -57,7 +60,14 @@ internal class FlightProviderService(
             ) ?: true
 
             if (canExecute) {
-                val result = fetchKiwiOffers(kiwiKey, originHubs, departureWindowHours)
+                val result = fetchKiwiOffers(
+                    apiKey = kiwiKey,
+                    originHubs = originHubs,
+                    departureWindowHours = departureWindowHours,
+                    mode = mode,
+                    stayMinHours = stayMinHours,
+                    stayMaxHours = stayMaxHours
+                )
                 if (result != null && result.isNotEmpty()) {
                     quotaGovernor?.recordRequest("kiwi")
                     quotaGovernor?.putCachedOffers(cacheKey, result)
@@ -99,7 +109,7 @@ internal class FlightProviderService(
             ) ?: true
 
             if (canExecute) {
-                val result = fetchTravelPayoutsFlights(travelPayoutsToken, originHubs)
+                val result = fetchTravelPayoutsFlights(travelPayoutsToken, originHubs, mode)
                 if (result != null && result.isNotEmpty()) {
                     quotaGovernor?.recordRequest("travelpayouts")
                     quotaGovernor?.putCachedOffers(cacheKey, result)
@@ -193,9 +203,14 @@ internal class FlightProviderService(
         }
     }
 
-    private fun fetchTravelPayoutsFlights(token: String, originHubs: List<String>): JsonArray? {
+    private fun fetchTravelPayoutsFlights(
+        token: String,
+        originHubs: List<String>,
+        mode: String = "one_way"
+    ): JsonArray? {
         val origin = originHubs.firstOrNull { it.length == 3 } ?: "MAD"
-        val url = "https://api.travelpayouts.com/aviasales/v3/prices_for_dates?origin=${ByokHttpClient.encodeParam(origin)}&currency=eur&one_way=true&limit=20&sorting=price&token=${ByokHttpClient.encodeParam(token)}"
+        val isOneWay = mode != "round_trip"
+        val url = "https://api.travelpayouts.com/aviasales/v3/prices_for_dates?origin=${ByokHttpClient.encodeParam(origin)}&currency=eur&one_way=$isOneWay&limit=20&sorting=price&token=${ByokHttpClient.encodeParam(token)}"
         val request = Request.Builder().url(url).build()
 
         return try {
@@ -222,6 +237,10 @@ internal class FlightProviderService(
                     } else {
                         now.plusSeconds(3600L * (2 + idx)).toString()
                     }
+                    val retAt = if (!isOneWay) obj["return_at"]?.jsonPrimitive?.content else null
+                    val returnTime = if (!retAt.isNullOrBlank()) {
+                        try { Instant.parse(retAt).toString() } catch (_: Exception) { null }
+                    } else null
                     val linkPath = obj["link"]?.jsonPrimitive?.content.orEmpty()
                     val deepLink = if (linkPath.startsWith("http")) {
                         linkPath
@@ -237,7 +256,11 @@ internal class FlightProviderService(
                             put("destinationHub", JsonPrimitive(to))
                             put("price", JsonPrimitive(price))
                             put("departureTime", JsonPrimitive(departureTime))
-                            put("returnTime", JsonNull)
+                            if (returnTime != null) {
+                                put("returnTime", JsonPrimitive(returnTime))
+                            } else {
+                                put("returnTime", JsonNull)
+                            }
                             put("checkInOnline", JsonPrimitive(true))
                             put("deepLink", JsonPrimitive(deepLink))
                             put("mode", JsonPrimitive("flight"))
@@ -254,14 +277,24 @@ internal class FlightProviderService(
     private fun fetchKiwiOffers(
         apiKey: String,
         originHubs: List<String>,
-        departureWindowHours: Int = 24
+        departureWindowHours: Int = 24,
+        mode: String = "one_way",
+        stayMinHours: Int = 24,
+        stayMaxHours: Int = 72
     ): JsonArray? {
         val origin = originHubs.firstOrNull { it.length == 3 } ?: "CDG"
-        val today = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+        val dateFmt = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+        val today = LocalDate.now().format(dateFmt)
         val daysAhead = (departureWindowHours / 24).coerceIn(1, 3).toLong()
-        val endDate = LocalDate.now().plusDays(daysAhead).format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+        val endDate = LocalDate.now().plusDays(daysAhead).format(dateFmt)
 
-        val url = "https://api.tequila.kiwi.com/v2/search?fly_from=$origin&date_from=$today&date_to=$endDate&limit=20&sort=price"
+        val roundTripParams = if (mode == "round_trip") {
+            val minNights = (stayMinHours / 24).coerceIn(1, 5)
+            val maxNights = (stayMaxHours / 24).coerceIn(minNights, 6)
+            "&nights_in_dst_from=$minNights&nights_in_dst_to=$maxNights"
+        } else ""
+
+        val url = "https://api.tequila.kiwi.com/v2/search?fly_from=$origin&date_from=$today&date_to=$endDate$roundTripParams&limit=20&sort=price"
         val request = Request.Builder()
             .url(url)
             .addHeader("apikey", apiKey)
@@ -279,10 +312,16 @@ internal class FlightProviderService(
                     val obj = item.jsonObject
                     val from = obj["flyFrom"]?.jsonPrimitive?.content ?: origin
                     val to = obj["flyTo"]?.jsonPrimitive?.content ?: return@forEach
-                    val cityTo = obj["cityTo"]?.jsonPrimitive?.content
-                    if (!cityTo.isNullOrBlank() && !com.example.travelroulette24.ui.HubCoordinates.hasKnownHub(to)) {
-                        val routeLat = obj["route"]?.jsonArray?.lastOrNull()?.jsonObject?.get("latTo")?.jsonPrimitive?.doubleOrNull
-                        val routeLon = obj["route"]?.jsonArray?.lastOrNull()?.jsonObject?.get("lngTo")?.jsonPrimitive?.doubleOrNull
+                    val routes = obj["route"]?.jsonArray
+                    val outboundSeg = routes?.firstOrNull { seg ->
+                        seg.jsonObject["return"]?.jsonPrimitive?.content == "0"
+                    }?.jsonObject ?: routes?.lastOrNull()?.jsonObject
+                    if (!obj["cityTo"]?.jsonPrimitive?.content.isNullOrBlank() &&
+                        !com.example.travelroulette24.ui.HubCoordinates.hasKnownHub(to)
+                    ) {
+                        val cityTo = obj["cityTo"]?.jsonPrimitive?.content.orEmpty()
+                        val routeLat = outboundSeg?.get("latTo")?.jsonPrimitive?.doubleOrNull
+                        val routeLon = outboundSeg?.get("lngTo")?.jsonPrimitive?.doubleOrNull
                         if (routeLat != null && routeLon != null) {
                             com.example.travelroulette24.ui.HubCoordinates.registerDynamicHub(to, cityTo, routeLat, routeLon)
                         }
@@ -290,6 +329,14 @@ internal class FlightProviderService(
                     val price = obj["price"]?.jsonPrimitive?.doubleOrNull ?: 40.0
                     val dTimeEpoch = obj["dTimeUTC"]?.jsonPrimitive?.longOrNull ?: Instant.now().epochSecond
                     val departureTime = Instant.ofEpochSecond(dTimeEpoch).toString()
+                    val returnTime = if (mode == "round_trip") {
+                        val retSeg = routes?.lastOrNull { seg ->
+                            seg.jsonObject["return"]?.jsonPrimitive?.content == "1"
+                        }?.jsonObject
+                        val retEpoch = retSeg?.get("aTimeUTC")?.jsonPrimitive?.longOrNull
+                            ?: retSeg?.get("dTimeUTC")?.jsonPrimitive?.longOrNull
+                        retEpoch?.let { Instant.ofEpochSecond(it).toString() }
+                    } else null
                     val deepLink = obj["deep_link"]?.jsonPrimitive?.content
                         ?: "https://www.kiwi.com/deep?from=$from&to=$to&provider=Kiwi"
 
@@ -299,7 +346,11 @@ internal class FlightProviderService(
                             put("destinationHub", JsonPrimitive(to))
                             put("price", JsonPrimitive(price))
                             put("departureTime", JsonPrimitive(departureTime))
-                            put("returnTime", JsonNull)
+                            if (returnTime != null) {
+                                put("returnTime", JsonPrimitive(returnTime))
+                            } else {
+                                put("returnTime", JsonNull)
+                            }
                             put("checkInOnline", JsonPrimitive(true))
                             put("deepLink", JsonPrimitive(deepLink))
                             put("mode", JsonPrimitive("flight"))

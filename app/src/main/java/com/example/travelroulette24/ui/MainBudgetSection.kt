@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -273,3 +274,47 @@ internal fun MainDistanceVetoControls(
         }
     }
 }
+
+@Composable
+internal fun MainWeekendAfterWorkControls(
+    weekendMode: Boolean,
+    isAvailable: Boolean,
+    onToggle: (Boolean) -> Unit
+) {
+    Spacer(modifier = Modifier.height(6.dp))
+    FilterChip(
+        selected = weekendMode && isAvailable,
+        enabled = isAvailable,
+        onClick = { onToggle(!(weekendMode && isAvailable)) },
+        label = {
+            Text(
+                text = if (isAvailable) {
+                    stringResource(R.string.weekend_mode_chip_available)
+                } else {
+                    stringResource(R.string.weekend_mode_chip_locked)
+                },
+                fontSize = 12.sp,
+                fontWeight = if (weekendMode && isAvailable) FontWeight.Bold else FontWeight.Medium
+            )
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("weekend_after_work_chip"),
+        colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+            selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
+        )
+    )
+    Text(
+        text = if (isAvailable) {
+            stringResource(R.string.weekend_mode_desc_available)
+        } else {
+            stringResource(R.string.weekend_mode_desc_locked)
+        },
+        style = MaterialTheme.typography.labelSmall,
+        color = if (weekendMode && isAvailable) MaterialTheme.colorScheme.primary
+        else MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 2.dp, vertical = 2.dp)
+    )
+}
+

@@ -125,7 +125,7 @@
     <string name="wizard_step5_badge">New Feature</string>
     <string name="wizard_step6_title">6. Summary &amp; Secure Storage</string>
     <string name="wizard_step6_subtitle">Verification of your connectors and Real Mode activation.</string>
-    <string name="wizard_step6_badge">100% On-Device</string>
+    <string name="wizard_step6_badge" formatted="false">100% On-Device</string>
     <string name="wizard_quick_mode_title">⚡ Don\'t have keys right now?</string>
     <string name="wizard_quick_mode_desc">You can activate Quick Mode: the app connects to Google Flights, Trainline, and Ferryhopper public engines to give you live departures without registering.</string>
     <string name="wizard_btn_activate_public">🚀 Activate Live Real Mode with Public Engines</string>
@@ -141,7 +141,7 @@
     <string name="manual_tab_chain">🔗 Chain</string>
     <string name="manual_tab_appearance">🎨 Design</string>
     <string name="manual_roulette_title">How does the 24-Hour Roulette Work?</string>
-    <string name="manual_roulette_body">1. Device Origin &amp; Multiple Terminals: Your trip always starts from your current city (GPS/Network/IP). Only when your area has 2+ airports, train stations, or ports can you tap terminal chips to toggle which hubs to include.\n2. Transport Switches (Top Bar): Combine ✈️ Flights, 🚆 Trains, and ⛴️ Ferries freely; two or more show the dynamic 🍀 clover.\n3. Filters &amp; Optional Distance Veto: Choose One-Way or Round-Trip (12h–120h), 1–4 passengers, departure window (24h/48h/72h), Budget Guardian (auto-scaled to your currency), and the optional Minimum Distance Veto (user-toggled; activates once historical prices cover your chosen km).\n4. Fresh Spin &amp; Clean Reset: Every tap on Spin Roulette clears the previous Winning Card immediately and runs a fresh query (protected by the Quota Governor) across the Americas, Europe, Antarctica, and worldwide.</string>
+    <string name="manual_roulette_body">1. Device Origin &amp; Multiple Terminals: Your trip always starts from your current city (GPS/Network/IP). Only when your area has 2+ airports, train stations, or ports can you tap terminal chips to toggle which hubs to include.\n2. Transport Switches (Top Bar): Combine ✈️ Flights, 🚆 Trains, and ⛴️ Ferries freely; two or more show the dynamic 🍀 clover.\n3. Filters, Weekend Mode &amp; Distance Veto: Choose One-Way or Round-Trip (12h–120h), 1–4 passengers, departure window (24h/48h/72h) or Next Weekend mode (unlocks Thursdays to respect the 24h rule: departs Friday after work and returns Sunday night or Monday before work), Budget Guardian, and optional Minimum Distance Veto (once historical prices cover those km).\n4. Fresh Spin &amp; Clean Reset: Every tap on Spin Roulette clears the previous Winning Card immediately and runs a fresh query (protected by the Quota Governor) across the Americas, Europe, Antarctica, and worldwide.</string>
     <string name="manual_modes_title">Real Mode, Custom APIs &amp; Demo</string>
     <string name="manual_modes_body">🟢 Real Mode: Searches live flights, trains, and ferries globally via public aggregators (Google Flights, Trainline, Open-HAFAS, Ferryhopper), dynamic terminal discovery (OpenStreetMap &amp; Open-Meteo), your free Amadeus / Kiwi / TravelPayouts / Navitia keys, or any Custom JSON API. Every spin queries fresh offers guarded by the Smart Quota Governor and falls back to Open-HAFAS when limits are reached.\n\n🧙 API Wizard: Opens from the ⋮ menu or Settings.\n✨ AI Itinerary (Optional): With a Gemini key in Real Mode, generate express plans from the Winning Card.\n\n⚪ Demo Mode: Safely test every animation, regional route (Americas, Europe, Antarctica), and filter with zero network/API usage.</string>
     <string name="manual_favorites_title">⭐ 24h Favorites &amp; ❤️ Wishlist</string>
@@ -550,4 +550,9 @@
     <string name="min_distance_veto_active_format">Active (≥ %1$d km): backed by recorded historical prices.</string>
     <string name="min_distance_veto_no_history_format">Pending calibration: no historical prices recorded yet at ≥ %1$d km.</string>
     <string name="min_distance_veto_slider_label">Minimum distance: ≥ %1$d km</string>
+    <string name="badge_weekend_mode">💼 Next Weekend</string>
+    <string name="weekend_mode_chip_available">💼 Next Weekend (Fri after work)</string>
+    <string name="weekend_mode_chip_locked">🔒 Next Weekend (Unlocks Thursday)</string>
+    <string name="weekend_mode_desc_available">Departs Friday 17:00–23:59 · Returns Sunday night or Monday dawn straight to work.</string>
+    <string name="weekend_mode_desc_locked">Available starting Thursday to preserve the 24h spontaneous departure window.</string>
 </resources>

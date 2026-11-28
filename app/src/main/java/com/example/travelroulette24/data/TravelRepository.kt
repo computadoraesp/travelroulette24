@@ -3,8 +3,10 @@ package com.example.travelroulette24.data
 import com.example.travelroulette24.budget.BudgetGuardian
 import com.example.travelroulette24.data.byok.ByokTravelService
 import com.example.travelroulette24.engine.TravelIntelligenceEngine
+import com.example.travelroulette24.engine.WeekendModeHelper
 import com.example.travelroulette24.location.LocalLocationHubResolver
 import com.example.travelroulette24.ui.HubCoordinates
+import java.time.ZoneId
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.json.Json
@@ -54,7 +56,8 @@ class TravelRepository(
         budget: BudgetGuardian.Budget? = null,
         allowedModes: Set<String> = setOf("flight", "train", "ferry"),
         excludedOriginHubs: Set<String> = emptySet(),
-        forceFresh: Boolean = false
+        forceFresh: Boolean = false,
+        weekendMode: Boolean = false
     ): String {
         val radiusKm = byokService?.credentials?.searchRadiusKm?.toDouble() ?: 150.0
         val rawHubsMap = localResolver?.discoverNearestHubsDynamic(latitude, longitude, maxRadiusKm = radiusKm)
@@ -82,7 +85,8 @@ class TravelRepository(
             departureWindowHours = departureWindowHours,
             budget = budget,
             allowedModes = allowedModes,
-            forceFresh = forceFresh
+            forceFresh = forceFresh,
+            weekendMode = weekendMode
         )
     }
 
@@ -96,7 +100,8 @@ class TravelRepository(
         departureWindowHours: Int,
         budget: BudgetGuardian.Budget? = null,
         allowedModes: Set<String> = setOf("flight", "train", "ferry"),
-        forceFresh: Boolean = false
+        forceFresh: Boolean = false,
+        weekendMode: Boolean = false
     ): String {
         val hubs = try {
             api?.resolveHubs(city, apiKey)?.jsonObject ?: buildJsonObject {
@@ -125,7 +130,8 @@ class TravelRepository(
             departureWindowHours = departureWindowHours,
             budget = budget,
             allowedModes = allowedModes,
-            forceFresh = forceFresh
+            forceFresh = forceFresh,
+            weekendMode = weekendMode
         )
     }
 
@@ -140,7 +146,8 @@ class TravelRepository(
         departureWindowHours: Int,
         budget: BudgetGuardian.Budget?,
         allowedModes: Set<String> = setOf("flight", "train", "ferry"),
-        forceFresh: Boolean = false
+        forceFresh: Boolean = false,
+        weekendMode: Boolean = false
     ): String {
         val validModes = setOf("flight", "train", "ferry")
         val normalizedAllowed = allowedModes
@@ -150,6 +157,12 @@ class TravelRepository(
             .toSet()
             .ifEmpty { validModes }
         val realMode = isRealModeProvider()
+        val zoneId = ZoneId.systemDefault()
+        val effectiveWindowHours = if (weekendMode) {
+            WeekendModeHelper.effectiveSearchWindowHours(zoneId = zoneId)
+        } else {
+            departureWindowHours
+        }
 
         val options: JsonArray
         val history: JsonArray
@@ -161,7 +174,9 @@ class TravelRepository(
                 mode = mode,
                 stayMinHours = stayMinHours,
                 stayMaxHours = stayMaxHours,
-                departureWindowHours = departureWindowHours
+                departureWindowHours = effectiveWindowHours,
+                weekendMode = weekendMode,
+                zoneId = zoneId
             )
             options = if (normalizedAllowed.size == validModes.size) {
                 rawDemo
@@ -185,7 +200,7 @@ class TravelRepository(
                             mode = mode,
                             stayMinHours = stayMinHours,
                             stayMaxHours = stayMaxHours,
-                            departureWindowHours = departureWindowHours,
+                            departureWindowHours = effectiveWindowHours,
                             forceFresh = forceFresh
                         )?.toList().orEmpty()
                     } else emptyList()
@@ -224,7 +239,7 @@ class TravelRepository(
                     api?.fetchRealTimeOptions(
                         BackendApi.RealTimeOptionsRequest(
                             originHubs = hubNames,
-                            departureWindowHours = departureWindowHours,
+                            departureWindowHours = effectiveWindowHours,
                             passengers = passengers
                         ),
                         apiKey
@@ -299,12 +314,14 @@ class TravelRepository(
                     put("max", JsonPrimitive(stayMaxHours))
                 }
             )
-            put("departureWindowHours", JsonPrimitive(departureWindowHours))
+            put("departureWindowHours", JsonPrimitive(effectiveWindowHours))
             if (budget != null) {
                 put("budget", json.encodeToJsonElement(BudgetGuardian.Budget.serializer(), budget))
             }
             put("historicalPriceData", history)
             put("realTimeOptions", options)
+            put("weekendMode", JsonPrimitive(weekendMode))
+            put("timeZoneId", JsonPrimitive(zoneId.id))
         }.toString()
     }
 

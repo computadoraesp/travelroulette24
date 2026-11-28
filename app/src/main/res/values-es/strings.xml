@@ -125,7 +125,7 @@
     <string name="wizard_step5_badge">Nueva Funcionalidad</string>
     <string name="wizard_step6_title">6. Resumen y Guardado Seguro</string>
     <string name="wizard_step6_subtitle">Verificación de tus conectores y activación del Modo Real.</string>
-    <string name="wizard_step6_badge">100% En el Dispositivo</string>
+    <string name="wizard_step6_badge" formatted="false">100% En el Dispositivo</string>
     <string name="wizard_quick_mode_title">⚡ ¿No tienes claves ahora mismo?</string>
     <string name="wizard_quick_mode_desc">Puedes activar el Modo Rápido: la app usará los agregadores públicos de Google Flights, Trainline y Ferryhopper para ofrecerte salidas reales sin registrarte.</string>
     <string name="wizard_btn_activate_public">🚀 Activar Modo Real Directo con Agregadores</string>
@@ -141,7 +141,7 @@
     <string name="manual_tab_chain">🔗 Encadenar</string>
     <string name="manual_tab_appearance">🎨 Diseño</string>
     <string name="manual_roulette_title">¿Cómo Funciona la Ruleta 24 Horas?</string>
-    <string name="manual_roulette_body">1. Tu Ciudad de Origen y Varias Terminales: Tu viaje siempre parte desde la ciudad donde está tu dispositivo (GPS/Red/IP). Solo cuando tu zona tiene 2 o más aeropuertos, estaciones de tren o puertos distintos aparecen fichas para elegir cuáles incluir.\n2. Selector de Transporte (Barra Superior): Combina ✈️ Avión, 🚆 Tren y ⛴️ Barco libremente; al activar dos o más verás el trébol dinámico 🍀.\n3. Filtros y Veto Opcional por Kilometraje: Elige Solo Ida o Ida y Vuelta (12h–120h), 1–4 pasajeros, ventana (24h/48h/72h), Guardián de Presupuesto (escalado a tu moneda) y el filtro opcional de distancia mínima (activado por ti; aplica cuando exista al menos un precio histórico que cubra esos km).\n4. Consulta Fresca en Cada Giro: Al tocar \'Girar Ruleta\' se borra la tarjeta ganadora anterior y se consulta disponibilidad actual protegida por el Administrador de Cuotas, funcionando en América, Europa, la Antártida y el mundo.</string>
+    <string name="manual_roulette_body">1. Tu Ciudad de Origen y Varias Terminales: Tu viaje siempre parte desde la ciudad donde está tu dispositivo (GPS/Red/IP). Solo cuando tu zona tiene 2 o más aeropuertos, estaciones de tren o puertos distintos aparecen fichas para elegir cuáles incluir.\n2. Selector de Transporte (Barra Superior): Combina ✈️ Avión, 🚆 Tren y ⛴️ Barco libremente; al activar dos o más verás el trébol dinámico 🍀.\n3. Filtros, Modo Fin de Semana y Veto por Kilometraje: Elige Solo Ida o Ida y Vuelta (12h–120h), 1–4 pasajeros, ventana (24h/48h/72h) o el modo Próximo Fin de Semana (habilitado desde el jueves para respetar las 24h: sale viernes tras el trabajo y regresa domingo de noche o lunes de madrugada directo al trabajo), Guardián de Presupuesto y el filtro opcional de distancia mínima (con respaldo histórico).\n4. Consulta Fresca en Cada Giro: Al tocar \'Girar Ruleta\' se borra la tarjeta ganadora anterior y se consulta disponibilidad actual protegida por el Administrador de Cuotas en América, Europa, la Antártida y el mundo.</string>
     <string name="manual_modes_title">Modo Real, APIs y Simulación Demo</string>
     <string name="manual_modes_body">🟢 Modo Real: Consulta vuelos, trenes y barcos en vivo de forma global con agregadores públicos (Google Flights, Trainline, Open-HAFAS, Ferryhopper), descubrimiento dinámico de terminales (OpenStreetMap y Open-Meteo), tus claves gratuitas de Amadeus / Kiwi / TravelPayouts / Navitia o tus APIs JSON personalizadas. Cada giro realiza una consulta actual supervisada por el Administrador de Cuotas y respaldada por Open-HAFAS si se agota el cupo.\n\n🧙 Asistente de APIs: Disponible desde el menú ⋮ o Configuración.\n✨ Itinerario IA (Opcional): Con clave Gemini en Modo Real generas planes express desde la Tarjeta Ganadora.\n\n⚪ Modo Demo: Prueba la ruleta, rutas regionales (América, Europa, Antártida) y filtros sin gastar datos ni APIs.</string>
     <string name="manual_favorites_title">⭐ Favoritos (24h) y ❤️ Deseos</string>
@@ -550,4 +550,9 @@
     <string name="min_distance_veto_active_format">Activo (≥ %1$d km): respaldado por precios históricos.</string>
     <string name="min_distance_veto_no_history_format">Sin respaldo histórico aún para ≥ %1$d km (mostrando todos).</string>
     <string name="min_distance_veto_slider_label">Distancia mínima: ≥ %1$d km</string>
+    <string name="badge_weekend_mode">💼 Fin de Semana</string>
+    <string name="weekend_mode_chip_available">💼 Próximo Fin de Semana (Vie tarde)</string>
+    <string name="weekend_mode_chip_locked">🔒 Próximo Fin de Semana (Desde el jueves)</string>
+    <string name="weekend_mode_desc_available">Sale viernes 17:00–23:59 (post-trabajo) · Regresa domingo de noche o lunes de madrugada.</string>
+    <string name="weekend_mode_desc_locked">Se habilita desde el jueves para mantener la ventana espontánea de 24 horas.</string>
 </resources>

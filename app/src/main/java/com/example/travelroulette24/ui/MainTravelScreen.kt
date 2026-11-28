@@ -252,7 +252,8 @@ fun MainTravelScreen(
             stayMinHours = stayRange.start.toInt(),
             stayMaxHours = stayRange.endInclusive.toInt(),
             departureWindowHours = windowParam,
-            forceFresh = forceFresh
+            forceFresh = forceFresh,
+            weekendMode = viewModel.uiState.value.weekendMode
         )
     }
     val forceRefreshSearch: () -> Unit = {
@@ -322,7 +323,19 @@ fun MainTravelScreen(
             minDistanceVetoEnabled = uiState.minDistanceVetoEnabled,
             minDistanceKm = uiState.minDistanceKm,
             hasHistoricalCoverageForMinKm = uiState.hasHistoricalCoverageForMinKm,
-            onMinDistanceVetoChange = { enabled, km -> viewModel.setMinDistanceVeto(enabled, km) }
+            onMinDistanceVetoChange = { enabled, km -> viewModel.setMinDistanceVeto(enabled, km) },
+            weekendMode = uiState.weekendMode,
+            isWeekendModeAvailable = uiState.isWeekendModeAvailable,
+            onToggleWeekendMode = { enabled ->
+                if (viewModel.setWeekendMode(enabled) || !enabled) {
+                    refreshWithCurrentFilters(
+                        viewModel.uiState.value.mode,
+                        uiState.passengers,
+                        uiState.departureWindowHours,
+                        true
+                    )
+                }
+            }
         )
         QuickStrategyBar(
             selectedSortOption = uiState.sortOption,

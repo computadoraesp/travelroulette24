@@ -176,6 +176,7 @@ object PreferenceHelper {
     private const val KEY_EXCLUDED_ORIGIN_HUBS = "excluded_origin_hubs_csv"
     private const val KEY_MIN_DISTANCE_VETO_ENABLED = "min_distance_veto_enabled"
     private const val KEY_MIN_DISTANCE_KM = "min_distance_km"
+    private const val KEY_WEEKEND_MODE_ENABLED = "weekend_after_work_mode_enabled"
 
     fun getDepartureWindowHours(): Int {
         if (!::prefs.isInitialized) return 24
@@ -218,5 +219,13 @@ object PreferenceHelper {
     fun setMinDistanceKm(km: Int) {
         if (!::prefs.isInitialized) return
         prefs.edit().putInt(KEY_MIN_DISTANCE_KM, km.coerceIn(100, 5000)).apply()
+    }
+
+    fun isWeekendModeEnabled(): Boolean =
+        if (::prefs.isInitialized) prefs.getBoolean(KEY_WEEKEND_MODE_ENABLED, false) else false
+
+    fun setWeekendModeEnabled(enabled: Boolean) {
+        if (!::prefs.isInitialized) return
+        prefs.edit().putBoolean(KEY_WEEKEND_MODE_ENABLED, enabled).apply()
     }
 }

@@ -182,6 +182,13 @@ fun ApiWizardDialog(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 // Scrollable Body
+                val msgAmadeusOk = stringResource(R.string.wizard_test_amadeus_ok)
+                val msgAmadeusErr = stringResource(R.string.wizard_test_amadeus_err)
+                val msgKiwiOk = stringResource(R.string.wizard_test_kiwi_ok)
+                val msgKiwiErr = stringResource(R.string.wizard_test_kiwi_err)
+                val msgGeminiOk = stringResource(R.string.wizard_test_gemini_ok)
+                val msgGeminiErr = stringResource(R.string.wizard_test_gemini_err)
+
                 Column(
                     modifier = Modifier
                         .weight(1f)
@@ -220,9 +227,9 @@ fun ApiWizardDialog(
                                 delay(700)
                                 isTestingConnection = false
                                 testResultStatus = if (amadeusKey.length >= 8 && amadeusSecret.length >= 6) {
-                                    context.getString(R.string.wizard_test_amadeus_ok)
+                                    msgAmadeusOk
                                 } else {
-                                    context.getString(R.string.wizard_test_amadeus_err)
+                                    msgAmadeusErr
                                 }
                             }
                         },
@@ -232,9 +239,9 @@ fun ApiWizardDialog(
                                 delay(700)
                                 isTestingConnection = false
                                 testResultStatus = if (kiwiKey.length >= 10) {
-                                    context.getString(R.string.wizard_test_kiwi_ok)
+                                    msgKiwiOk
                                 } else {
-                                    context.getString(R.string.wizard_test_kiwi_err)
+                                    msgKiwiErr
                                 }
                             }
                         },
@@ -244,9 +251,9 @@ fun ApiWizardDialog(
                                 delay(700)
                                 isTestingConnection = false
                                 testResultStatus = if (geminiKey.startsWith("AIzaSy") || geminiKey.length >= 20) {
-                                    context.getString(R.string.wizard_test_gemini_ok)
+                                    msgGeminiOk
                                 } else {
-                                    context.getString(R.string.wizard_test_gemini_err)
+                                    msgGeminiErr
                                 }
                             }
                         },

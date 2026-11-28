@@ -10,6 +10,7 @@ import com.example.travelroulette24.data.FavoritePriceHistoryDb
 import com.example.travelroulette24.data.TravelRepository
 import com.example.travelroulette24.data.byok.ByokTravelService
 import com.example.travelroulette24.engine.TravelIntelligenceEngine
+import com.example.travelroulette24.engine.WeekendModeHelper
 import com.example.travelroulette24.utils.CurrencyHelper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -86,6 +87,8 @@ class TravelViewModel(
         val stayMinHours: Int = 24,
         val stayMaxHours: Int = 72,
         val departureWindowHours: Int = 24,
+        val weekendMode: Boolean = false,
+        val isWeekendModeAvailable: Boolean = WeekendModeHelper.isWeekendModeAvailable(),
         val chainHistory: List<String> = emptyList(),
         val sortOption: SortOption = SortOption.BEST_VALUE,
         val currency: String = CurrencyHelper.EUR,
@@ -136,13 +139,17 @@ class TravelViewModel(
     private val initialSortOption = runCatching {
         SortOption.valueOf(PreferenceHelper.getSortOptionName(SortOption.BEST_VALUE.name))
     }.getOrDefault(SortOption.BEST_VALUE)
+    private val initialWeekendAvailable = WeekendModeHelper.isWeekendModeAvailable()
+    private val initialWeekendMode = initialWeekendAvailable && PreferenceHelper.isWeekendModeEnabled()
 
     private val _uiState = MutableStateFlow(
         UiState(
             budget = budgetController.getBudget(),
-            mode = PreferenceHelper.getTravelMode(),
+            mode = if (initialWeekendMode) MODE_ROUND_TRIP else PreferenceHelper.getTravelMode(),
             passengers = PreferenceHelper.getPassengers(),
             departureWindowHours = PreferenceHelper.getDepartureWindowHours(),
+            weekendMode = initialWeekendMode,
+            isWeekendModeAvailable = initialWeekendAvailable,
             isRealMode = byokService?.credentials?.isRealMode ?: repository.isCurrentlyRealMode(),
             sortOption = initialSortOption,
             currency = initialCurrency,
@@ -231,7 +238,15 @@ class TravelViewModel(
 
     fun setMode(newMode: String) {
         PreferenceHelper.setTravelMode(newMode)
-        _uiState.update { it.copy(mode = newMode) }
+        if (newMode != MODE_ROUND_TRIP) {
+            PreferenceHelper.setWeekendModeEnabled(false)
+        }
+        _uiState.update {
+            it.copy(
+                mode = newMode,
+                weekendMode = if (newMode == MODE_ROUND_TRIP) it.weekendMode else false
+            )
+        }
     }
 
     fun setPassengers(count: Int) {
@@ -247,7 +262,25 @@ class TravelViewModel(
     fun setDepartureWindowHours(hours: Int) {
         val normalized = if (hours in setOf(24, 48, 72)) hours else 24
         PreferenceHelper.setDepartureWindowHours(normalized)
-        _uiState.update { it.copy(departureWindowHours = normalized) }
+        PreferenceHelper.setWeekendModeEnabled(false)
+        _uiState.update { it.copy(departureWindowHours = normalized, weekendMode = false) }
+    }
+
+    fun setWeekendMode(enabled: Boolean, now: Instant = Instant.now()): Boolean {
+        val available = WeekendModeHelper.isWeekendModeAvailable(now)
+        val effectiveEnabled = enabled && available
+        PreferenceHelper.setWeekendModeEnabled(effectiveEnabled)
+        if (effectiveEnabled) {
+            PreferenceHelper.setTravelMode(MODE_ROUND_TRIP)
+        }
+        _uiState.update {
+            it.copy(
+                isWeekendModeAvailable = available,
+                weekendMode = effectiveEnabled,
+                mode = if (effectiveEnabled) MODE_ROUND_TRIP else it.mode
+            )
+        }
+        return effectiveEnabled
     }
 
     fun setSortOption(option: SortOption) {
@@ -356,7 +389,8 @@ class TravelViewModel(
         stayMinHours: Int = _uiState.value.stayMinHours,
         stayMaxHours: Int = _uiState.value.stayMaxHours,
         departureWindowHours: Int = _uiState.value.departureWindowHours,
-        forceFresh: Boolean = true
+        forceFresh: Boolean = true,
+        weekendMode: Boolean = _uiState.value.weekendMode
     ) {
         loadJob?.cancel()
         lastOriginLat = latitude
@@ -365,6 +399,12 @@ class TravelViewModel(
         val activeReal = byokService?.credentials?.isRealMode ?: repository.isCurrentlyRealMode()
         val allowedModes = normalizeTransportModes(_uiState.value.selectedTransportModes)
         val excludedHubs = _uiState.value.excludedOriginHubs
+        val weekendAvailable = WeekendModeHelper.isWeekendModeAvailable()
+        val activeWeekendMode = weekendAvailable && weekendMode
+        if (weekendMode && !weekendAvailable) {
+            PreferenceHelper.setWeekendModeEnabled(false)
+        }
+        val effectiveMode = if (activeWeekendMode) MODE_ROUND_TRIP else mode
 
         _uiState.update {
             it.copy(
@@ -372,11 +412,13 @@ class TravelViewModel(
                 error = null,
                 isRealMode = activeReal,
                 currency = activeCurrency,
-                mode = mode,
+                mode = effectiveMode,
                 passengers = passengers,
                 stayMinHours = stayMinHours,
                 stayMaxHours = stayMaxHours,
                 departureWindowHours = departureWindowHours,
+                weekendMode = activeWeekendMode,
+                isWeekendModeAvailable = weekendAvailable,
                 results = emptyList(),
                 alerts = emptyList(),
                 winningLiveWeather = null,
@@ -396,7 +438,7 @@ class TravelViewModel(
                 val input = repository.buildEngineInputFromCoordinates(
                     latitude = latitude,
                     longitude = longitude,
-                    mode = mode,
+                    mode = effectiveMode,
                     passengers = passengers,
                     stayMinHours = stayMinHours,
                     stayMaxHours = stayMaxHours,
@@ -404,7 +446,8 @@ class TravelViewModel(
                     budget = budget,
                     allowedModes = allowedModes,
                     excludedOriginHubs = excludedHubs,
-                    forceFresh = forceFresh
+                    forceFresh = forceFresh,
+                    weekendMode = activeWeekendMode
                 )
                 val outputJson = repository.generateTop20(input, Instant.now())
                 val output = jsonFormat.decodeFromString(TravelIntelligenceEngine.EngineOutput.serializer(), outputJson)

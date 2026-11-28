@@ -125,7 +125,7 @@
     <string name="wizard_step5_badge">新機能</string>
     <string name="wizard_step6_title">6. 概要と安全なローカル保存</string>
     <string name="wizard_step6_subtitle">コネクタの検証とリアルモードの有効化。</string>
-    <string name="wizard_step6_badge">100% 端末内完結</string>
+    <string name="wizard_step6_badge" formatted="false">100% 端末内完結</string>
     <string name="wizard_quick_mode_title">⚡ 今すぐキーをお持ちでないですか？</string>
     <string name="wizard_quick_mode_desc">クイックモードを有効化すると、Google Flights、Trainline、Ferryhopperなどの公開アグリゲーターをそのまま使用できます。</string>
     <string name="wizard_btn_activate_public">🚀 アグリゲーター経由でリアルモード開始</string>
@@ -141,7 +141,7 @@
     <string name="manual_tab_chain">🔗 つなぐ</string>
     <string name="manual_tab_appearance">🎨 デザイン</string>
     <string name="manual_roulette_title">24時間ルーレットの仕組み</string>
-    <string name="manual_roulette_body">1. 現在地出発＆複数ターミナル選択：出発地は常に端末の都市（GPS／ネットワーク／IP）になります。近隣に空港・駅・港が2つ以上ある場合のみ、チップをタップして使用するターミナルを選べます。\n2. 交通手段スイッチ：✈️ 航空・🚆 鉄道・⛴️ フェリーを自在に組み合わせ（複数時は🍀表示）。\n3. フィルター＆任意の最低距離フィルター：片道／往復（12h〜120h）、1〜4名、出発枠（24h/48h/72h）、通貨対応Budget Guardian、任意の最低距離フィルター（ONにし、該当距離の履歴価格がある場合のみ適用）を設定できます。\n4. 毎回フレッシュ検索：スピンごとに前回の当選カードを即クリアし、クォータ保護付きで南米・北米・欧州・南極・世界全体へ最新検索を行います。</string>
+    <string name="manual_roulette_body">1. 現在地出発＆複数ターミナル選択：出発地は常に端末の都市（GPS／ネットワーク／IP）になります。近隣に空港・駅・港が2つ以上ある場合のみ、チップをタップして使用するターミナルを選べます。\n2. 交通手段スイッチ：✈️ 航空・🚆 鉄道・⛴️ フェリーを自在に組み合わせ（複数時は🍀表示）。\n3. フィルター・週末モード＆最低距離フィルター：片道／往復（12h〜120h）、1〜4名、出発枠（24h/48h/72h）または今度の週末モード（24時間ルールのため木曜解禁：金曜退勤後に出発し、日曜夜または月曜早朝に帰着）、通貨対応Budget Guardian、任意の最低距離フィルターを設定できます。\n4. 毎回フレッシュ検索：スピンごとに前回の当選カードを即クリアし、クォータ保護付きで南米・北米・欧州・南極・世界全体へ最新検索を行います。</string>
     <string name="manual_modes_title">リアルモード・カスタムAPI・デモ</string>
     <string name="manual_modes_body">🟢 リアルモード：公開エンジン、動的ハブ発見（OpenStreetMap＆Open-Meteo）、無料Amadeus・Kiwi・TravelPayouts・Navitiaキー、カスタムJSON APIで世界中の実便をクォータ保護付きで毎回最新検索します。\n\n🧙 APIウィザード：⋮ メニューや設定から開けます。\n✨ AIプラン（任意）：リアルモード＋Geminiキーで旅程案を生成。\n\n⚪ デモモード：アメリカ・欧州・南極など各地域のルートや全操作を通信なしで体験できます。</string>
     <string name="manual_favorites_title">⭐ 24時間お気に入り &amp; ❤️ 行きたい場所</string>
@@ -550,4 +550,9 @@
     <string name="min_distance_veto_active_format">有効（≥ %1$d km）：履歴価格データに基づき適用。</string>
     <string name="min_distance_veto_no_history_format">校正待ち：≥ %1$d km の履歴価格がまだありません。</string>
     <string name="min_distance_veto_slider_label">最低距離：≥ %1$d km</string>
+    <string name="badge_weekend_mode">💼 今週末</string>
+    <string name="weekend_mode_chip_available">💼 今度の週末（金曜夕方発）</string>
+    <string name="weekend_mode_chip_locked">🔒 今度の週末（木曜に解禁）</string>
+    <string name="weekend_mode_desc_available">金曜 17:00–23:59 発 · 日曜夜または月曜早朝帰着（そのまま出勤OK）。</string>
+    <string name="weekend_mode_desc_locked">24時間以内の直前出発ルールを守るため、木曜日から利用できます。</string>
 </resources>

@@ -91,7 +91,9 @@ object TravelIntelligenceEngine {
         val departureWindowHours: Int? = null,
         val budget: Budget? = null,
         val historicalPriceData: List<HistoricalPrice> = emptyList(),
-        val realTimeOptions: List<RealTimeOption> = emptyList()
+        val realTimeOptions: List<RealTimeOption> = emptyList(),
+        val weekendMode: Boolean = false,
+        val timeZoneId: String? = null
     )
 
     @Serializable
@@ -146,33 +148,50 @@ object TravelIntelligenceEngine {
 
         val city = input.city!!
         val mode = input.mode!!
-        val windowEnd = nowUtc.plusSeconds(input.departureWindowHours!! * 3600L)
+        val zoneId = WeekendModeHelper.parseZoneOrDefault(input.timeZoneId)
+        val effectiveWindowHours = if (input.weekendMode) {
+            WeekendModeHelper.effectiveSearchWindowHours(nowUtc, zoneId)
+        } else {
+            input.departureWindowHours!!
+        }
+        val windowEnd = nowUtc.plusSeconds(effectiveWindowHours * 3600L)
 
         val historicalByRoute = input.historicalPriceData.associateBy { it.originHub to it.destinationHub }
 
-        val filtered = input.realTimeOptions.asSequence()
-            .filter { it.mode in setOf("flight", "train", "ferry") }
-            .filter { it.price >= 0.0 }
-            .mapNotNull { opt ->
-                val departure = parseInstant(opt.departureTime) ?: return@mapNotNull null
-                // Departure must be within the window [now, now + departureWindowHours].
-                if (departure.isBefore(nowUtc) || departure.isAfter(windowEnd)) return@mapNotNull null
+        val filtered = if (input.weekendMode && !WeekendModeHelper.isWeekendModeAvailable(nowUtc, zoneId)) {
+            emptyList()
+        } else {
+            input.realTimeOptions.asSequence()
+                .filter { it.mode in setOf("flight", "train", "ferry") }
+                .filter { it.price >= 0.0 }
+                .mapNotNull { opt ->
+                    val departure = parseInstant(opt.departureTime) ?: return@mapNotNull null
+                    // Departure must be within the window [now, now + effectiveWindowHours].
+                    if (departure.isBefore(nowUtc) || departure.isAfter(windowEnd)) return@mapNotNull null
 
-                val returnTime: String? = when (mode) {
-                    "one_way" -> {
-                        if (opt.returnTime != null) return@mapNotNull null // ONE-WAY RULE
-                        null
+                    val returnTime: String? = when {
+                        input.weekendMode -> {
+                            val ret = opt.returnTime ?: return@mapNotNull null
+                            val retInstant = parseInstant(ret) ?: return@mapNotNull null
+                            if (!WeekendModeHelper.matchesWeekendWindow(departure, retInstant, nowUtc, zoneId)) {
+                                return@mapNotNull null
+                            }
+                            ret
+                        }
+                        mode == "one_way" -> {
+                            if (opt.returnTime != null) return@mapNotNull null // ONE-WAY RULE
+                            null
+                        }
+                        mode == "round_trip" -> {
+                            val ret = opt.returnTime ?: return@mapNotNull null
+                            val retInstant = parseInstant(ret) ?: return@mapNotNull null
+                            val stayHours = Duration.between(departure, retInstant).toHours().toDouble()
+                            val stay = input.stayDurationHours!!
+                            if (stayHours < stay.min || stayHours > stay.max) return@mapNotNull null
+                            ret
+                        }
+                        else -> return@mapNotNull null
                     }
-                    "round_trip" -> {
-                        val ret = opt.returnTime ?: return@mapNotNull null
-                        val retInstant = parseInstant(ret) ?: return@mapNotNull null
-                        val stayHours = Duration.between(departure, retInstant).toHours().toDouble()
-                        val stay = input.stayDurationHours!!
-                        if (stayHours < stay.min || stayHours > stay.max) return@mapNotNull null
-                        ret
-                    }
-                    else -> return@mapNotNull null
-                }
 
                 // OPPORTUNITY RULE — only backend-provided historical data is consulted.
                 val hist = historicalByRoute[opt.originHub to opt.destinationHub]
@@ -218,6 +237,7 @@ object TravelIntelligenceEngine {
             .sortedWith(
                 compareBy({ it.price }, { it.departureTime }, { it.originHub }, { it.destinationHub }, { it.deepLink })
             )
+        }
         val balanced = selectBalancedTop(filtered, MAX_RESULTS)
 
         val output = EngineOutput(

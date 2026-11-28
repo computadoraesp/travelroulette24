@@ -54,7 +54,10 @@ class ByokTravelService(
             originHubs = originHubs,
             cacheKey = cacheKey,
             departureWindowHours = departureWindowHours,
-            forceFresh = forceFresh
+            forceFresh = forceFresh,
+            mode = mode,
+            stayMinHours = stayMinHours,
+            stayMaxHours = stayMaxHours
         )
     }
 

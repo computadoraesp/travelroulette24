@@ -125,7 +125,7 @@
     <string name="wizard_step5_badge">Neue Funktion</string>
     <string name="wizard_step6_title">6. Übersicht und sicheres Speichern</string>
     <string name="wizard_step6_subtitle">Überprüfung deiner Konnektoren und Aktivierung des Echtzeit-Modus.</string>
-    <string name="wizard_step6_badge">100% lokal auf dem Gerät</string>
+    <string name="wizard_step6_badge" formatted="false">100% lokal auf dem Gerät</string>
     <string name="wizard_quick_mode_title">⚡ Keine Keys zur Hand?</string>
     <string name="wizard_quick_mode_desc">Aktiviere den Schnellmodus: Die App nutzt öffentliche Aggregatoren (Google Flights, Trainline, Ferryhopper) direkt.</string>
     <string name="wizard_btn_activate_public">🚀 Echtzeit-Modus mit Aggregatoren starten</string>
@@ -141,7 +141,7 @@
     <string name="manual_tab_chain">🔗 Kette</string>
     <string name="manual_tab_appearance">🎨 Design</string>
     <string name="manual_roulette_title">Wie funktioniert das 24-Stunden-Roulette?</string>
-    <string name="manual_roulette_body">1. Startort &amp; Mehrere Terminals: Deine Reise startet immer in deiner aktuellen Stadt (GPS/Netzwerk/IP). Nur bei 2+ Flughäfen, Bahnhöfen oder Häfen kannst du Terminals per Chip aktivieren oder abwählen.\n2. Verkehrsmittel: Kombiniere ✈️ Flug, 🚆 Bahn und ⛴️ Fähre frei (🍀 Kleeblatt bei Kombination).\n3. Filter &amp; Optionales Distanz-Veto: Hinflug oder Hin- &amp; Rückfahrt (12h–120h), 1–4 Personen, Abfahrtsfenster (24h/48h/72h), Budget Guardian (automatisch an Währung skaliert) und optionales Mindestdistanz-Veto (aktivierbar, gilt sobald historische Preise die Distanz abdecken).\n4. Frischer Dreh: Jeder Dreh löscht sofort die alte Siegerkarte und ruft aktuelle Daten weltweit (Amerika, Europa, Antarktis) über den Quota Governor ab.</string>
+    <string name="manual_roulette_body">1. Startort &amp; Mehrere Terminals: Deine Reise startet immer in deiner aktuellen Stadt (GPS/Netzwerk/IP). Nur bei 2+ Flughäfen, Bahnhöfen oder Häfen kannst du Terminals per Chip aktivieren oder abwählen.\n2. Verkehrsmittel: Kombiniere ✈️ Flug, 🚆 Bahn und ⛴️ Fähre frei (🍀 Kleeblatt bei Kombination).\n3. Filter, Wochenende &amp; Distanz-Veto: Hinflug oder Hin- &amp; Rückfahrt (12h–120h), 1–4 Personen, Abfahrtsfenster (24h/48h/72h) oder Nächstes Wochenende (ab Donnerstag verfügbar gemäß 24h-Prinzip: Freitag nach der Arbeit hin, Sonntagabend oder Montagfrüh zurück), Budget Guardian und optionales Mindestdistanz-Veto (sobald historische Preise die Distanz abdecken).\n4. Frischer Dreh: Jeder Dreh löscht sofort die alte Siegerkarte und ruft aktuelle Daten weltweit (Amerika, Europa, Antarktis) über den Quota Governor ab.</string>
     <string name="manual_modes_title">Echtzeit-Modus, Custom-APIs &amp; Demo</string>
     <string name="manual_modes_body">🟢 Echtzeit-Modus: Sucht Flüge, Züge und Fähren weltweit live über öffentliche Engines, dynamische Terminalerkennung (OpenStreetMap &amp; Open-Meteo), Amadeus-/Kiwi-/TravelPayouts-/Navitia-Keys oder eigene JSON-APIs mit Quota Governor.\n\n🧙 API-Assistent: Über das ⋮-Menü oder Einstellungen.\n✨ KI-Reiseplan (Optional): Mit Gemini-Key auf der Siegerkarte.\n\n⚪ Demo-Modus: Testet alles inkl. Amerika, Europa &amp; Antarktis ohne Datenverbrauch.</string>
     <string name="manual_favorites_title">⭐ 24h-Favoriten &amp; ❤️ Wunschliste</string>
@@ -550,4 +550,9 @@
     <string name="min_distance_veto_active_format">Aktiv (≥ %1$d km): durch historische Preise belegt.</string>
     <string name="min_distance_veto_no_history_format">Noch keine historischen Daten für ≥ %1$d km.</string>
     <string name="min_distance_veto_slider_label">Mindestdistanz: ≥ %1$d km</string>
+    <string name="badge_weekend_mode">💼 Wochenende</string>
+    <string name="weekend_mode_chip_available">💼 Nächstes Wochenende (Fr abends)</string>
+    <string name="weekend_mode_chip_locked">🔒 Nächstes Wochenende (Ab Donnerstag)</string>
+    <string name="weekend_mode_desc_available">Hinflug Fr 17:00–23:59 · Rückkehr So abends oder Mo früh direkt zur Arbeit.</string>
+    <string name="weekend_mode_desc_locked">Erst ab Donnerstag verfügbar, um das spontane 24h-Fenster einzuhalten.</string>
 </resources>

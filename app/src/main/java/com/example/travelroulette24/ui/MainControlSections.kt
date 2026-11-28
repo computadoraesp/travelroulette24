@@ -181,7 +181,10 @@ internal fun RouletteConfigCard(
     minDistanceVetoEnabled: Boolean = false,
     minDistanceKm: Int = 300,
     hasHistoricalCoverageForMinKm: Boolean = true,
-    onMinDistanceVetoChange: (Boolean, Int) -> Unit = { _, _ -> }
+    onMinDistanceVetoChange: (Boolean, Int) -> Unit = { _, _ -> },
+    weekendMode: Boolean = false,
+    isWeekendModeAvailable: Boolean = false,
+    onToggleWeekendMode: (Boolean) -> Unit = {}
 ) {
     val modeSummary = if (mode == TravelViewModel.MODE_ONE_WAY) {
         stringResource(R.string.chip_mode_one_way)
@@ -237,9 +240,10 @@ internal fun RouletteConfigCard(
                                 .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f))
                                 .padding(horizontal = 6.dp, vertical = 2.dp)
                         ) {
-                            val windowBadgeText = when (departureWindowHours) {
-                                48 -> stringResource(R.string.badge_departure_window_48h)
-                                72 -> stringResource(R.string.badge_departure_window_72h)
+                            val windowBadgeText = when {
+                                weekendMode && isWeekendModeAvailable -> stringResource(R.string.badge_weekend_mode)
+                                departureWindowHours == 48 -> stringResource(R.string.badge_departure_window_48h)
+                                departureWindowHours == 72 -> stringResource(R.string.badge_departure_window_72h)
                                 else -> stringResource(R.string.badge_departure_window_24h)
                             }
                             Text(
@@ -298,7 +302,7 @@ internal fun RouletteConfigCard(
                         )
                     }
 
-                    if (mode == TravelViewModel.MODE_ROUND_TRIP) {
+                    if (mode == TravelViewModel.MODE_ROUND_TRIP && !weekendMode) {
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
                             text = stringResource(
@@ -358,7 +362,7 @@ internal fun RouletteConfigCard(
                             72 to stringResource(R.string.departure_window_72h_chip)
                         ).forEach { (hours, chipLabel) ->
                             FilterChip(
-                                selected = departureWindowHours == hours,
+                                selected = !weekendMode && departureWindowHours == hours,
                                 onClick = { onSelectDepartureWindow(hours) },
                                 label = {
                                     Text(
@@ -377,6 +381,11 @@ internal fun RouletteConfigCard(
                             )
                         }
                     }
+                    MainWeekendAfterWorkControls(
+                        weekendMode = weekendMode,
+                        isAvailable = isWeekendModeAvailable,
+                        onToggle = onToggleWeekendMode
+                    )
 
                     Spacer(modifier = Modifier.height(12.dp))
 
