@@ -1,7 +1,6 @@
 package com.example.travelroulette24.ui
 
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.core.net.toUri
 import com.example.travelroulette24.R
 import com.example.travelroulette24.engine.TravelIntelligenceEngine
 import com.example.travelroulette24.utils.CalendarHelper
@@ -241,7 +241,8 @@ fun SavedTripsDialog(
                                     ) {
                                         Button(
                                             onClick = {
-                                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(item.deepLink))
+                                                val intent = Intent(Intent.ACTION_VIEW,
+                                                    item.deepLink.toUri())
                                                 context.startActivity(intent)
                                             },
                                             modifier = Modifier

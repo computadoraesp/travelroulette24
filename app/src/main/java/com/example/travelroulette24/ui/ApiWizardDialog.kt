@@ -1,7 +1,6 @@
 package com.example.travelroulette24.ui
 
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -43,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.core.net.toUri
 import com.example.travelroulette24.R
 import com.example.travelroulette24.data.byok.ApiCredentialsManager
 import kotlinx.coroutines.delay
@@ -78,7 +78,7 @@ fun ApiWizardDialog(
     var testResultStatus by remember { mutableStateOf<String?>(null) }
 
     fun openUrl(url: String) {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+        val intent = Intent(Intent.ACTION_VIEW, url.toUri())
         context.startActivity(intent)
     }
 

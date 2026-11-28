@@ -22,7 +22,7 @@ object WorldDestinationsCatalog {
         val city: String,
         val country: String,
         val lat: Double,
-        val lon: Double
+        val lon: Double,
     )
 
     // Runtime cache of dynamically resolved cities (keyed by uppercase code/name)
@@ -43,7 +43,7 @@ object WorldDestinationsCatalog {
     suspend fun searchGlobalCities(
         query: String,
         languageCode: String = Locale.getDefault().language.ifBlank { "en" },
-        limit: Int = 6
+        limit: Int = 6,
     ): List<WorldDestination> = withContext(Dispatchers.IO) {
         val cleaned = query.trim()
         if (cleaned.length < 2) return@withContext emptyList()
@@ -56,7 +56,7 @@ object WorldDestinationsCatalog {
         try {
             ByokHttpClient.client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return@withContext emptyList()
-                val body = response.body?.string() ?: return@withContext emptyList()
+                val body = response.body.string()
                 val root = ByokHttpClient.json.parseToJsonElement(body).jsonObject
                 val results = root["results"]?.jsonArray ?: return@withContext emptyList()
 
@@ -71,7 +71,7 @@ object WorldDestinationsCatalog {
                         city = name,
                         country = country,
                         lat = lat,
-                        lon = lon
+                        lon = lon,
                     )
                     cacheDestination(dest)
                     dest

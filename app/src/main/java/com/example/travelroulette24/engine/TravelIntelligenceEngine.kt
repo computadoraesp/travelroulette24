@@ -42,13 +42,13 @@ object TravelIntelligenceEngine {
     data class TransportationHubs(
         val airports: List<String> = emptyList(),
         val trainStations: List<String> = emptyList(),
-        val ports: List<String> = emptyList()
+        val ports: List<String> = emptyList(),
     )
 
     @Serializable
     data class StayDurationHours(
         val min: Int,
-        val max: Int
+        val max: Int,
     )
 
     @Serializable
@@ -57,7 +57,7 @@ object TravelIntelligenceEngine {
         val destinationHub: String,
         @SerialName("min12Months") val min12Months: Double,
         @SerialName("min30Days") val min30Days: Double,
-        val average: Double
+        val average: Double,
     )
 
     @Serializable
@@ -65,7 +65,7 @@ object TravelIntelligenceEngine {
         val maxPerTrip: Double? = null,
         val maxPerRoundTrip: Double? = null,
         val maxChainStep: Double? = null,
-        val enabled: Boolean = false
+        val enabled: Boolean = false,
     )
 
     @Serializable
@@ -78,7 +78,7 @@ object TravelIntelligenceEngine {
         val checkInOnline: Boolean,
         val deepLink: String,
         val mode: String, // "flight" | "train" | "ferry"
-        val isEstimatedPrice: Boolean = false
+        val isEstimatedPrice: Boolean = false,
     )
 
     @Serializable
@@ -93,7 +93,7 @@ object TravelIntelligenceEngine {
         val historicalPriceData: List<HistoricalPrice> = emptyList(),
         val realTimeOptions: List<RealTimeOption> = emptyList(),
         val weekendMode: Boolean = false,
-        val timeZoneId: String? = null
+        val timeZoneId: String? = null,
     )
 
     @Serializable
@@ -109,7 +109,7 @@ object TravelIntelligenceEngine {
         val isBudgetFriendly: Boolean,
         val deepLink: String,
         val isEstimatedPrice: Boolean = false,
-        val passengers: Int = 1
+        val passengers: Int = 1,
     ) {
         val totalPrice: Double
             get() = price * passengers.coerceAtLeast(1)
@@ -119,12 +119,12 @@ object TravelIntelligenceEngine {
     data class EngineOutput(
         val originCity: String,
         val generatedAt: String,
-        val results: List<ResultItem>
+        val results: List<ResultItem>,
     )
 
     @Serializable
     data class ErrorOutput(
-        val error: String
+        val error: String,
     )
 
     // ---------------- Public API ----------------
@@ -156,7 +156,7 @@ object TravelIntelligenceEngine {
         }
         val windowEnd = nowUtc.plusSeconds(effectiveWindowHours * 3600L)
 
-        val historicalByRoute = input.historicalPriceData.associateBy { it.originHub to it.destinationHub }
+        val historicalByRoute = input.historicalPriceData.associateBy { (origin, dest) -> origin to dest }
 
         val filtered = if (input.weekendMode && !WeekendModeHelper.isWeekendModeAvailable(nowUtc, zoneId)) {
             emptyList()
@@ -187,7 +187,7 @@ object TravelIntelligenceEngine {
                             val retInstant = parseInstant(ret) ?: return@mapNotNull null
                             val stayHours = Duration.between(departure, retInstant).toHours().toDouble()
                             val stay = input.stayDurationHours!!
-                            if (stayHours < stay.min || stayHours > stay.max) return@mapNotNull null
+                            if ((stayHours < stay.min) || (stayHours > stay.max)) return@mapNotNull null
                             ret
                         }
                         else -> return@mapNotNull null
@@ -229,7 +229,7 @@ object TravelIntelligenceEngine {
                     isBudgetFriendly = isBudgetFriendly,
                     deepLink = opt.deepLink,
                     isEstimatedPrice = opt.isEstimatedPrice,
-                    passengers = pax
+                    passengers = pax,
                 )
             }
             .toList()
@@ -238,19 +238,19 @@ object TravelIntelligenceEngine {
                 compareBy({ it.price }, { it.departureTime }, { it.originHub }, { it.destinationHub }, { it.deepLink })
             )
         }
-        val balanced = selectBalancedTop(filtered, MAX_RESULTS)
+        val balanced = selectBalancedTop(filtered)
 
         val output = EngineOutput(
             originCity = city,
             generatedAt = nowUtc.toString(),
-            results = balanced
+            results = balanced,
         )
         return json.encodeToString(EngineOutput.serializer(), output)
     }
 
-    private fun selectBalancedTop(sorted: List<ResultItem>, limit: Int): List<ResultItem> {
+    private fun selectBalancedTop(sorted: List<ResultItem>, limit: Int = MAX_RESULTS): List<ResultItem> {
         if (sorted.size <= limit) return sorted
-        val modesPresent = sorted.map { it.mode }.distinct()
+        val modesPresent = sorted.asSequence().map { it.mode }.distinct().toList()
         if (modesPresent.size <= 1) return sorted.take(limit)
 
         val perModeQuota = (limit / modesPresent.size).coerceIn(3, 6)
@@ -281,8 +281,7 @@ object TravelIntelligenceEngine {
             val stay = input.stayDurationHours ?: return false
             if (stay.min < 0 || stay.max < stay.min) return false
         }
-        if (input.departureWindowHours == null || input.departureWindowHours <= 0) return false
-        return true
+        return input.departureWindowHours != null && input.departureWindowHours > 0
     }
 
     private fun parseInstant(iso: String): Instant? = try {
@@ -307,7 +306,7 @@ object TravelIntelligenceEngine {
         distanceKm: Int,
         price: Double,
         isOpportunity: Boolean,
-        isEstimatedPrice: Boolean = false
+        isEstimatedPrice: Boolean = false,
     ): Double {
         val base = computeTravelValueIndex(distanceKm, price)
         val withOpportunity = if (isOpportunity) (base * 1.5) + 15.0 else base

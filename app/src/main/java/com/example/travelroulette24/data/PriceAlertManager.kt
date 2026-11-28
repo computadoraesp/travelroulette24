@@ -139,8 +139,7 @@ class PriceAlertManager(context: Context) {
         destinationHub: String,
         favoriteDestinations: List<String>
     ): Boolean {
-        if (favoriteDestinations.isEmpty()) return false
-        return favoriteDestinations.any { fav -> destinationMatchesTarget(destinationHub, fav) }
+        return favoriteDestinations.isNotEmpty() && favoriteDestinations.any { fav -> destinationMatchesTarget(destinationHub, fav) }
     }
 
     private fun destinationMatchesTarget(destinationHub: String, target: String): Boolean {

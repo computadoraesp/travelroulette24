@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import androidx.core.database.sqlite.transaction
 import java.util.Locale
 import kotlin.math.min
 import kotlin.math.round
@@ -19,14 +20,14 @@ open class FavoritePriceHistoryDb(context: Context) : SQLiteOpenHelper(
     context.applicationContext,
     DB_NAME,
     null,
-    DB_VERSION
+    DB_VERSION,
 ) {
     data class HistoricalPriceRecord(
         val destinationHub: String,
         val lowestPrice: Double,
         val lastPrice: Double,
         val observations: Int,
-        val updatedAt: Long
+        val updatedAt: Long,
     )
 
     data class AcceptanceEvaluation(
@@ -35,7 +36,7 @@ open class FavoritePriceHistoryDb(context: Context) : SQLiteOpenHelper(
         val maxAcceptablePrice: Double,
         val isNewRecordLow: Boolean,
         val isWithinAcceptanceRange: Boolean,
-        val deltaPercent: Double
+        val deltaPercent: Double,
     )
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -66,7 +67,7 @@ open class FavoritePriceHistoryDb(context: Context) : SQLiteOpenHelper(
         val now = System.currentTimeMillis()
         val existing = getHistoryForDestination(hubKey)
 
-        val newLowest = if (existing != null && existing.lowestPrice > 0.0) {
+        val newLowest = if (existing != null && (existing.lowestPrice > 0.0)) {
             min(existing.lowestPrice, price)
         } else {
             price
@@ -106,11 +107,9 @@ open class FavoritePriceHistoryDb(context: Context) : SQLiteOpenHelper(
         if (offers.isEmpty()) return getAllHistory()
         val now = System.currentTimeMillis()
         val existingMap = getAllHistory().toMutableMap()
-        val db = writableDatabase
-        db.beginTransaction()
-        try {
+        writableDatabase.transaction {
             for ((hub, price) in offers) {
-                if (price <= 0.0 || hub.isBlank()) continue
+                if ((price <= 0.0) || hub.isBlank()) continue
                 val hubKey = hub.trim().uppercase(Locale.US)
                 val existing = existingMap[hubKey]
                 val newLowest = if (existing != null && existing.lowestPrice > 0.0) {
@@ -126,7 +125,7 @@ open class FavoritePriceHistoryDb(context: Context) : SQLiteOpenHelper(
                     put(COL_OBSERVATIONS, newObs)
                     put(COL_UPDATED_AT, now)
                 }
-                db.insertWithOnConflict(
+                insertWithOnConflict(
                     TABLE_NAME,
                     null,
                     values,
@@ -140,9 +139,6 @@ open class FavoritePriceHistoryDb(context: Context) : SQLiteOpenHelper(
                     updatedAt = now
                 )
             }
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
         }
         return existingMap
     }
@@ -217,7 +213,7 @@ open class FavoritePriceHistoryDb(context: Context) : SQLiteOpenHelper(
         ): AcceptanceEvaluation {
             val safeLowest = if (lowestHistoricalPrice > 0.0) lowestHistoricalPrice else currentPrice
             val safeTolerance = tolerancePercent.coerceIn(0, 100)
-            val maxAcceptable = round(safeLowest * (1.0 + safeTolerance / 100.0) * 100.0) / 100.0
+            val maxAcceptable = round((safeLowest * (1.0 + safeTolerance / 100.0)) * 100.0) / 100.0
             val deltaPct = if (safeLowest > 0.0) {
                 round(((currentPrice - safeLowest) / safeLowest) * 1000.0) / 10.0
             } else 0.0

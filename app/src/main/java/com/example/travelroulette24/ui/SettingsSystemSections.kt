@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import com.example.travelroulette24.PreferenceHelper
 import com.example.travelroulette24.R
 import com.example.travelroulette24.ui.theme.AppThemeMode
+
 import com.example.travelroulette24.ui.theme.OkabeBlue
 import com.example.travelroulette24.ui.theme.OkabeBluishGreen
 import com.example.travelroulette24.ui.theme.OkabeOrange

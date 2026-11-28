@@ -22,7 +22,7 @@ class SavedTripsManager(context: Context) {
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    private val _savedTripsFlow = MutableStateFlow<List<TravelIntelligenceEngine.ResultItem>>(
+    private val _savedTripsFlow = MutableStateFlow(
         filterActive24hTrips(loadTrips(), Instant.now())
     )
     val savedTripsFlow: StateFlow<List<TravelIntelligenceEngine.ResultItem>> = _savedTripsFlow.asStateFlow()
