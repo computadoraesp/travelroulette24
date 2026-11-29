@@ -7,8 +7,8 @@ Esta lista resume todo lo que ya quedó configurado en el código y los pasos ob
 ## 1. Configuración técnica ya verificada en el proyecto
 
 - **ID de aplicación (`applicationId`):** `com.travelroulette24.app`
-- **Versión visible (`versionName`):** `1.0.0` (recuerda subir `versionCode` en `app/build.gradle.kts` por encima de la última compilación que ya hayas subido a Play Console, por ejemplo `versionCode = 3` si ya subiste la `2`).
-- **SDK objetivo (`targetSdk`):** `35` (Android 15 — obligatorio para nuevas publicaciones y actualizaciones en Google Play).
+- **Versión visible (`versionName`):** `1.0.1` (`versionCode = 2`; recuerda incrementar `versionCode` en `app/build.gradle.kts` cada vez que subas un nuevo `.aab` a Play Console).
+- **SDK objetivo (`targetSdk`):** `36` (Android 16 — cumple con el requisito vigente de Google Play).
 - **SDK mínimo (`minSdk`):** `30` (Android 11+).
 - **Símbolos nativos en App Bundle:** `ndk { debugSymbolLevel = "SYMBOL_TABLE" }` configurado en `buildTypes.release` para incluir símbolos de `libandroidx.graphics.path.so` en futuros `.aab` (asegúrate de tener instalado **NDK (Side by side)** en el SDK Manager de Android Studio).
 - **Seguridad de credenciales:** `backup_rules.xml` y `data_extraction_rules.xml` excluyen `byok_credentials_prefs.xml` y `byok_quota_governor_prefs.xml` de copias de seguridad en la nube.
@@ -65,7 +65,7 @@ Al no existir servidor propio del desarrollador ni SDKs de analítica/publicidad
 
 1. En Android Studio: **Build > Generate Signed Bundle / APK > Android App Bundle** (habilita **Play App Signing** en Play Console y guarda bien tu Upload Key `.jks` y contraseñas; **nunca subas el keystore privado a Git**).
 2. Verifica antes de subir:
-   - `versionCode` incrementado respecto a envíos anteriores (ej. `3`).
-   - `targetSdk = 35` y `versionName = "1.0.0"`.
-   - **NDK (Side by side)** instalado en SDK Manager para empaquetar las tablas de símbolos nativos dentro del `.aab`.
+   - `versionCode` incrementado respecto a envíos anteriores (actualmente `2`; usa `3` en el próximo envío).
+   - `targetSdk = 36` y `versionName = "1.0.1"`.
+   - **Símbolos nativos (opcional/informativo):** `ndk { debugSymbolLevel = "SYMBOL_TABLE" }` ya está configurado en `release`; el único binario `.so` (`libandroidx.graphics.path.so` de Jetpack Compose) viene pre-stripped desde Jetpack, por lo que el aviso en Play Console es meramente informativo y **no bloquea** la publicación.
 3. **Prueba cerrada (si tu cuenta personal de desarrollador es nueva):** Google Play exige actualmente **12 testers activos durante 14 días continuos** en prueba cerrada antes de habilitar Producción para cuentas personales nuevas.
