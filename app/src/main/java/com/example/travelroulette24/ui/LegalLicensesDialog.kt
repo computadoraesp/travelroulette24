@@ -247,6 +247,35 @@ private fun PrivacyTabContent() {
                 )
             }
         }
+
+        Card(
+            shape = RoundedCornerShape(12.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+            ),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(14.dp)) {
+                Text(
+                    text = stringResource(R.string.legal_privacy_permissions_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.legal_privacy_p3),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.legal_privacy_p4),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
     }
 }
 
@@ -263,9 +292,9 @@ private fun OssTabContent() {
             stringResource(R.string.legal_oss_android_compose) to "Google LLC",
             stringResource(R.string.legal_oss_kotlin) to "JetBrains s.r.o.",
             stringResource(R.string.legal_oss_material3) to "Google LLC",
-            stringResource(R.string.legal_oss_coil) to "Colin White",
+            stringResource(R.string.legal_oss_serialization) to "JetBrains & Google LLC",
             stringResource(R.string.legal_oss_okhttp) to "Square, Inc.",
-            stringResource(R.string.legal_oss_zxing) to "JourneyApps & ZXing authors"
+            stringResource(R.string.legal_oss_zxing) to "ZXing Authors"
         )
 
         ossLibraries.forEach { (name, author) ->
