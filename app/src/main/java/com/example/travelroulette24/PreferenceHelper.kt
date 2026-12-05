@@ -3,11 +3,14 @@ package com.example.travelroulette24
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import com.example.travelroulette24.festive.FestiveBridgeWindow
+import com.example.travelroulette24.festive.IsolatedHolidayHint
 import com.example.travelroulette24.ui.HubCoordinates
 import com.example.travelroulette24.ui.theme.AppThemeMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.time.LocalDate
 import java.util.UUID
 
 object PreferenceHelper {
@@ -19,6 +22,48 @@ object PreferenceHelper {
     private const val KEY_ORIGIN_CITY = "last_origin_city"
     private const val KEY_ORIGIN_LAT = "last_origin_lat"
     private const val KEY_ORIGIN_LON = "last_origin_lon"
+    private const val KEY_BG_MONITORING_MODE = "background_monitoring_mode"
+    private const val KEY_FURTIVE_SEARCH_FOCUS = "furtive_search_focus"
+    private const val KEY_FURTIVE_STARTED_AT_MS = "furtive_started_at_ms"
+    private const val KEY_FURTIVE_12H_REMINDER_SENT = "furtive_12h_reminder_sent"
+    private const val KEY_LAST_NOTIFIED_DEAL_SIGNATURE = "last_notified_deal_signature"
+    private const val KEY_FESTIVE_MODE_ENABLED = "festive_mode_enabled"
+    private const val KEY_FESTIVE_COUNTRY_CODE = "festive_country_code"
+    private const val KEY_FESTIVE_COUNTRY_NAME = "festive_country_name"
+    private const val KEY_FESTIVE_ADMIN_AREA = "festive_admin_area"
+    private const val KEY_PERSONAL_DAYS_OFF_CSV = "personal_days_off_csv"
+    private const val KEY_FESTIVE_BRIDGE_CADENCE = "festive_bridge_cadence"
+    private const val KEY_FESTIVE_SEARCH_SCOPE = "festive_search_scope"
+    private const val KEY_FESTIVE_ACTIVE_WINDOW_ID = "festive_active_window_id"
+    private const val KEY_FESTIVE_CADENCE_PROMPTED_WINDOW_ID = "festive_cadence_prompted_window_id"
+    private const val KEY_FESTIVE_SCOPE_PROMPTED_WINDOW_ID = "festive_scope_prompted_window_id"
+
+    const val FURTIVE_REMINDER_THRESHOLD_MS = 12L * 60L * 60L * 1000L
+
+    enum class BackgroundMonitoringMode(val intervalMinutes: Long) {
+        PASSIVE(360L),
+        FURTIVE(15L)
+    }
+
+    enum class FurtiveSearchFocus {
+        MAX_KM_PER_MONEY_IN_BUDGET,
+        MAX_KM_PER_MONEY_UNLIMITED,
+        WISHLIST_ONLY
+    }
+
+    enum class FestiveBridgeCadence {
+        UNDECIDED,
+        KEEP_6H,
+        ACCELERATE_15M
+    }
+
+    enum class FestiveSearchScope {
+        UNDECIDED,
+        WISHLIST_ONLY,
+        MAX_KM_PER_MONEY_IN_BUDGET,
+        MAX_KM_PER_MONEY_UNLIMITED
+    }
+
     private lateinit var prefs: SharedPreferences
 
     private val _themeModeFlow = MutableStateFlow(AppThemeMode.SYSTEM)
@@ -26,6 +71,42 @@ object PreferenceHelper {
 
     private val _favoriteDestinationsFlow = MutableStateFlow<List<String>>(emptyList())
     val favoriteDestinationsFlow: StateFlow<List<String>> = _favoriteDestinationsFlow.asStateFlow()
+
+    private val _backgroundMonitoringModeFlow = MutableStateFlow(BackgroundMonitoringMode.PASSIVE)
+    val backgroundMonitoringModeFlow: StateFlow<BackgroundMonitoringMode> = _backgroundMonitoringModeFlow.asStateFlow()
+
+    private val _furtiveSearchFocusFlow = MutableStateFlow(FurtiveSearchFocus.MAX_KM_PER_MONEY_IN_BUDGET)
+    val furtiveSearchFocusFlow: StateFlow<FurtiveSearchFocus> = _furtiveSearchFocusFlow.asStateFlow()
+
+    private val _furtiveStartedAtMsFlow = MutableStateFlow(0L)
+    val furtiveStartedAtMsFlow: StateFlow<Long> = _furtiveStartedAtMsFlow.asStateFlow()
+
+    private val _festiveModeEnabledFlow = MutableStateFlow(false)
+    val festiveModeEnabledFlow: StateFlow<Boolean> = _festiveModeEnabledFlow.asStateFlow()
+
+    private val _festiveCountryCodeFlow = MutableStateFlow("")
+    val festiveCountryCodeFlow: StateFlow<String> = _festiveCountryCodeFlow.asStateFlow()
+
+    private val _festiveCountryNameFlow = MutableStateFlow("")
+    val festiveCountryNameFlow: StateFlow<String> = _festiveCountryNameFlow.asStateFlow()
+
+    private val _festiveAdminAreaFlow = MutableStateFlow("")
+    val festiveAdminAreaFlow: StateFlow<String> = _festiveAdminAreaFlow.asStateFlow()
+
+    private val _personalDaysOffFlow = MutableStateFlow<Set<String>>(emptySet())
+    val personalDaysOffFlow: StateFlow<Set<String>> = _personalDaysOffFlow.asStateFlow()
+
+    private val _festiveBridgeCadenceFlow = MutableStateFlow(FestiveBridgeCadence.UNDECIDED)
+    val festiveBridgeCadenceFlow: StateFlow<FestiveBridgeCadence> = _festiveBridgeCadenceFlow.asStateFlow()
+
+    private val _festiveSearchScopeFlow = MutableStateFlow(FestiveSearchScope.UNDECIDED)
+    val festiveSearchScopeFlow: StateFlow<FestiveSearchScope> = _festiveSearchScopeFlow.asStateFlow()
+
+    private val _currentFestiveWindowFlow = MutableStateFlow<FestiveBridgeWindow?>(null)
+    val currentFestiveWindowFlow: StateFlow<FestiveBridgeWindow?> = _currentFestiveWindowFlow.asStateFlow()
+
+    private val _festiveIsolatedHintFlow = MutableStateFlow<IsolatedHolidayHint?>(null)
+    val festiveIsolatedHintFlow: StateFlow<IsolatedHolidayHint?> = _festiveIsolatedHintFlow.asStateFlow()
 
     enum class WishlistToggleResult {
         ADDED,
@@ -41,6 +122,16 @@ object PreferenceHelper {
         }
         _themeModeFlow.value = getThemeMode()
         _favoriteDestinationsFlow.value = getFavoriteDestinations()
+        _backgroundMonitoringModeFlow.value = getBackgroundMonitoringMode()
+        _furtiveSearchFocusFlow.value = getFurtiveSearchFocus()
+        _furtiveStartedAtMsFlow.value = getFurtiveStartedAtMs()
+        _festiveModeEnabledFlow.value = isFestiveModeEnabled()
+        _festiveCountryCodeFlow.value = getFestiveCountryCode()
+        _festiveCountryNameFlow.value = getFestiveCountryName()
+        _festiveAdminAreaFlow.value = getFestiveAdminArea()
+        _personalDaysOffFlow.value = getPersonalDaysOff()
+        _festiveBridgeCadenceFlow.value = getFestiveBridgeCadence()
+        _festiveSearchScopeFlow.value = getFestiveSearchScope()
     }
 
     fun getThemeMode(): AppThemeMode {
@@ -237,5 +328,258 @@ object PreferenceHelper {
     fun setTutorialCompleted(completed: Boolean) {
         if (!::prefs.isInitialized) return
         prefs.edit { putBoolean(KEY_TUTORIAL_COMPLETED, completed) }
+    }
+
+    fun getBackgroundMonitoringMode(): BackgroundMonitoringMode {
+        if (!::prefs.isInitialized) return BackgroundMonitoringMode.PASSIVE
+        val saved = prefs.getString(KEY_BG_MONITORING_MODE, BackgroundMonitoringMode.PASSIVE.name)
+        return runCatching {
+            BackgroundMonitoringMode.valueOf(saved ?: BackgroundMonitoringMode.PASSIVE.name)
+        }.getOrDefault(BackgroundMonitoringMode.PASSIVE)
+    }
+
+    fun setBackgroundMonitoringMode(
+        mode: BackgroundMonitoringMode,
+        nowMs: Long = System.currentTimeMillis()
+    ) {
+        val previous = _backgroundMonitoringModeFlow.value
+        val previousStart = _furtiveStartedAtMsFlow.value
+        val nextStartMs = when (mode) {
+            BackgroundMonitoringMode.FURTIVE -> {
+                if (previous == BackgroundMonitoringMode.FURTIVE && previousStart > 0L) {
+                    previousStart
+                } else {
+                    nowMs
+                }
+            }
+            BackgroundMonitoringMode.PASSIVE -> 0L
+        }
+        val resetReminder = mode != BackgroundMonitoringMode.FURTIVE ||
+            previous != BackgroundMonitoringMode.FURTIVE ||
+            previousStart <= 0L
+
+        _backgroundMonitoringModeFlow.value = mode
+        _furtiveStartedAtMsFlow.value = nextStartMs
+
+        if (!::prefs.isInitialized) return
+        prefs.edit {
+            putString(KEY_BG_MONITORING_MODE, mode.name)
+            putLong(KEY_FURTIVE_STARTED_AT_MS, nextStartMs)
+            if (resetReminder) {
+                putBoolean(KEY_FURTIVE_12H_REMINDER_SENT, false)
+            }
+        }
+    }
+
+    fun getFurtiveStartedAtMs(): Long =
+        if (::prefs.isInitialized) prefs.getLong(KEY_FURTIVE_STARTED_AT_MS, 0L) else 0L
+
+    fun isFurtive12hReminderSent(): Boolean =
+        if (::prefs.isInitialized) prefs.getBoolean(KEY_FURTIVE_12H_REMINDER_SENT, false) else false
+
+    fun setFurtive12hReminderSent(sent: Boolean) {
+        if (!::prefs.isInitialized) return
+        prefs.edit { putBoolean(KEY_FURTIVE_12H_REMINDER_SENT, sent) }
+    }
+
+    fun snoozeFurtive12hReminder(nowMs: Long = System.currentTimeMillis()) {
+        if (_backgroundMonitoringModeFlow.value != BackgroundMonitoringMode.FURTIVE) return
+        _furtiveStartedAtMsFlow.value = nowMs
+        if (!::prefs.isInitialized) return
+        prefs.edit {
+            putLong(KEY_FURTIVE_STARTED_AT_MS, nowMs)
+            putBoolean(KEY_FURTIVE_12H_REMINDER_SENT, false)
+        }
+    }
+
+    fun hasFurtive12hElapsed(
+        mode: BackgroundMonitoringMode,
+        startedAtMs: Long,
+        nowMs: Long = System.currentTimeMillis()
+    ): Boolean = mode == BackgroundMonitoringMode.FURTIVE &&
+        startedAtMs > 0L &&
+        (nowMs - startedAtMs) >= FURTIVE_REMINDER_THRESHOLD_MS
+
+    fun shouldTriggerFurtive12hReminder(nowMs: Long = System.currentTimeMillis()): Boolean =
+        hasFurtive12hElapsed(getBackgroundMonitoringMode(), getFurtiveStartedAtMs(), nowMs) &&
+            !isFurtive12hReminderSent()
+
+    fun getLastNotifiedDealSignature(): String? =
+        if (::prefs.isInitialized) prefs.getString(KEY_LAST_NOTIFIED_DEAL_SIGNATURE, null) else null
+
+    fun setLastNotifiedDealSignature(signature: String?) {
+        if (!::prefs.isInitialized) return
+        prefs.edit {
+            if (signature == null) remove(KEY_LAST_NOTIFIED_DEAL_SIGNATURE)
+            else putString(KEY_LAST_NOTIFIED_DEAL_SIGNATURE, signature)
+        }
+    }
+
+    fun getFurtiveSearchFocus(): FurtiveSearchFocus {
+        if (!::prefs.isInitialized) return FurtiveSearchFocus.MAX_KM_PER_MONEY_IN_BUDGET
+        val saved = prefs.getString(
+            KEY_FURTIVE_SEARCH_FOCUS,
+            FurtiveSearchFocus.MAX_KM_PER_MONEY_IN_BUDGET.name
+        )
+        return runCatching {
+            FurtiveSearchFocus.valueOf(saved ?: FurtiveSearchFocus.MAX_KM_PER_MONEY_IN_BUDGET.name)
+        }.getOrDefault(FurtiveSearchFocus.MAX_KM_PER_MONEY_IN_BUDGET)
+    }
+
+    fun setFurtiveSearchFocus(focus: FurtiveSearchFocus) {
+        _furtiveSearchFocusFlow.value = focus
+        if (!::prefs.isInitialized) return
+        prefs.edit { putString(KEY_FURTIVE_SEARCH_FOCUS, focus.name) }
+    }
+
+    fun isFestiveModeEnabled(): Boolean =
+        ::prefs.isInitialized && prefs.getBoolean(KEY_FESTIVE_MODE_ENABLED, false)
+
+    fun setFestiveModeEnabled(enabled: Boolean) {
+        _festiveModeEnabledFlow.value = enabled
+        if (!::prefs.isInitialized) return
+        prefs.edit { putBoolean(KEY_FESTIVE_MODE_ENABLED, enabled) }
+    }
+
+    fun getFestiveCountryCode(): String =
+        if (::prefs.isInitialized) prefs.getString(KEY_FESTIVE_COUNTRY_CODE, "").orEmpty() else ""
+
+    fun getFestiveCountryName(): String =
+        if (::prefs.isInitialized) prefs.getString(KEY_FESTIVE_COUNTRY_NAME, "").orEmpty() else ""
+
+    fun getFestiveAdminArea(): String =
+        if (::prefs.isInitialized) prefs.getString(KEY_FESTIVE_ADMIN_AREA, "").orEmpty() else ""
+
+    fun setFestiveLocationInfo(countryCode: String, countryName: String, adminArea: String) {
+        val code = countryCode.trim().uppercase()
+        val name = countryName.trim()
+        val region = adminArea.trim()
+        _festiveCountryCodeFlow.value = code
+        _festiveCountryNameFlow.value = name
+        _festiveAdminAreaFlow.value = region
+        if (!::prefs.isInitialized) return
+        prefs.edit {
+            putString(KEY_FESTIVE_COUNTRY_CODE, code)
+            putString(KEY_FESTIVE_COUNTRY_NAME, name)
+            putString(KEY_FESTIVE_ADMIN_AREA, region)
+        }
+    }
+
+    fun getPersonalDaysOff(): Set<String> {
+        if (!::prefs.isInitialized) return emptySet()
+        val raw = prefs.getString(KEY_PERSONAL_DAYS_OFF_CSV, "").orEmpty()
+        return raw.split(",")
+            .map { it.trim() }
+            .filter { runCatching { LocalDate.parse(it) }.isSuccess }
+            .toSortedSet()
+    }
+
+    fun getPersonalDaysOffDates(): Set<LocalDate> =
+        getPersonalDaysOff().mapNotNull { runCatching { LocalDate.parse(it) }.getOrNull() }.toSet()
+
+    fun addPersonalDayOff(dateIso: String) {
+        val parsed = runCatching { LocalDate.parse(dateIso.trim()) }.getOrNull() ?: return
+        val updated = (getPersonalDaysOff() + parsed.toString()).toSortedSet()
+        _personalDaysOffFlow.value = updated
+        if (!::prefs.isInitialized) return
+        prefs.edit { putString(KEY_PERSONAL_DAYS_OFF_CSV, updated.joinToString(",")) }
+    }
+
+    fun removePersonalDayOff(dateIso: String) {
+        val updated = (getPersonalDaysOff() - dateIso.trim()).toSortedSet()
+        _personalDaysOffFlow.value = updated
+        if (!::prefs.isInitialized) return
+        prefs.edit { putString(KEY_PERSONAL_DAYS_OFF_CSV, updated.joinToString(",")) }
+    }
+
+    fun getFestiveBridgeCadence(): FestiveBridgeCadence {
+        if (!::prefs.isInitialized) return FestiveBridgeCadence.UNDECIDED
+        val saved = prefs.getString(KEY_FESTIVE_BRIDGE_CADENCE, FestiveBridgeCadence.UNDECIDED.name)
+        return runCatching {
+            FestiveBridgeCadence.valueOf(saved ?: FestiveBridgeCadence.UNDECIDED.name)
+        }.getOrDefault(FestiveBridgeCadence.UNDECIDED)
+    }
+
+    fun setFestiveBridgeCadence(cadence: FestiveBridgeCadence, windowId: String? = getFestiveActiveWindowId()) {
+        _festiveBridgeCadenceFlow.value = cadence
+        if (!::prefs.isInitialized) return
+        prefs.edit {
+            putString(KEY_FESTIVE_BRIDGE_CADENCE, cadence.name)
+            if (!windowId.isNullOrBlank()) {
+                putString(KEY_FESTIVE_CADENCE_PROMPTED_WINDOW_ID, windowId)
+            }
+        }
+    }
+
+    fun getFestiveSearchScope(): FestiveSearchScope {
+        if (!::prefs.isInitialized) return FestiveSearchScope.UNDECIDED
+        val saved = prefs.getString(KEY_FESTIVE_SEARCH_SCOPE, FestiveSearchScope.UNDECIDED.name)
+        return runCatching {
+            FestiveSearchScope.valueOf(saved ?: FestiveSearchScope.UNDECIDED.name)
+        }.getOrDefault(FestiveSearchScope.UNDECIDED)
+    }
+
+    fun setFestiveSearchScope(scope: FestiveSearchScope, windowId: String? = getFestiveActiveWindowId()) {
+        _festiveSearchScopeFlow.value = scope
+        if (!::prefs.isInitialized) return
+        prefs.edit {
+            putString(KEY_FESTIVE_SEARCH_SCOPE, scope.name)
+            if (!windowId.isNullOrBlank()) {
+                putString(KEY_FESTIVE_SCOPE_PROMPTED_WINDOW_ID, windowId)
+            }
+        }
+    }
+
+    fun getFestiveActiveWindowId(): String =
+        if (::prefs.isInitialized) prefs.getString(KEY_FESTIVE_ACTIVE_WINDOW_ID, "").orEmpty() else ""
+
+    fun setCurrentFestiveWindow(window: FestiveBridgeWindow?) {
+        _currentFestiveWindowFlow.value = window
+        if (!::prefs.isInitialized) return
+        val prevId = getFestiveActiveWindowId()
+        val nextId = window?.id.orEmpty()
+        if (window != null && prevId.isNotBlank() && prevId != nextId) {
+            // New festive bridge detected -> allow the user to decide cadence & scope via notification
+            _festiveBridgeCadenceFlow.value = FestiveBridgeCadence.UNDECIDED
+            _festiveSearchScopeFlow.value = FestiveSearchScope.UNDECIDED
+            prefs.edit {
+                putString(KEY_FESTIVE_ACTIVE_WINDOW_ID, nextId)
+                putString(KEY_FESTIVE_BRIDGE_CADENCE, FestiveBridgeCadence.UNDECIDED.name)
+                putString(KEY_FESTIVE_SEARCH_SCOPE, FestiveSearchScope.UNDECIDED.name)
+            }
+        } else if (window != null && prevId.isBlank()) {
+            prefs.edit { putString(KEY_FESTIVE_ACTIVE_WINDOW_ID, nextId) }
+        } else if (window == null && prevId.isNotBlank()) {
+            prefs.edit { putString(KEY_FESTIVE_ACTIVE_WINDOW_ID, "") }
+        }
+    }
+
+    fun setFestiveIsolatedHint(hint: IsolatedHolidayHint?) {
+        _festiveIsolatedHintFlow.value = hint
+    }
+
+    fun shouldPromptFestiveCadence(windowId: String): Boolean {
+        if (!::prefs.isInitialized || !isFestiveModeEnabled()) return false
+        if (getBackgroundMonitoringMode() != BackgroundMonitoringMode.PASSIVE) return false
+        if (getFestiveBridgeCadence() != FestiveBridgeCadence.UNDECIDED) return false
+        val prompted = prefs.getString(KEY_FESTIVE_CADENCE_PROMPTED_WINDOW_ID, "").orEmpty()
+        return prompted != windowId
+    }
+
+    fun markFestiveCadencePrompted(windowId: String) {
+        if (!::prefs.isInitialized) return
+        prefs.edit { putString(KEY_FESTIVE_CADENCE_PROMPTED_WINDOW_ID, windowId) }
+    }
+
+    fun shouldPromptFestiveScope(windowId: String): Boolean {
+        if (!::prefs.isInitialized || !isFestiveModeEnabled()) return false
+        if (getFestiveSearchScope() != FestiveSearchScope.UNDECIDED) return false
+        val prompted = prefs.getString(KEY_FESTIVE_SCOPE_PROMPTED_WINDOW_ID, "").orEmpty()
+        return prompted != windowId
+    }
+
+    fun markFestiveScopePrompted(windowId: String) {
+        if (!::prefs.isInitialized) return
+        prefs.edit { putString(KEY_FESTIVE_SCOPE_PROMPTED_WINDOW_ID, windowId) }
     }
 }

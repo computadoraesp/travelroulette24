@@ -96,6 +96,8 @@ fun PriceAlertDialog(
     var enforceMaxPriceInValueMode by remember { mutableStateOf(currentConfig.enforceMaxPriceInValueMode) }
 
     val flowFavorites by PreferenceHelper.favoriteDestinationsFlow.collectAsState()
+    val monitoringMode by PreferenceHelper.backgroundMonitoringModeFlow.collectAsState()
+    val furtiveFocus by PreferenceHelper.furtiveSearchFocusFlow.collectAsState()
     var editableFavorites by remember(favoriteDestinations, flowFavorites) {
         mutableStateOf(
             if (flowFavorites.isNotEmpty() || favoriteDestinations.isEmpty()) flowFavorites else favoriteDestinations
@@ -337,6 +339,21 @@ fun PriceAlertDialog(
                         matches = previewMatches,
                         currencyCode = currencyCode,
                         currencyRate = safeRate
+                    )
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    ConnectedCompactBackgroundModeRow(
+                        selectedMode = monitoringMode,
+                        onSelectMode = { mode ->
+                            PreferenceHelper.setBackgroundMonitoringMode(mode)
+                            DealAlertScheduler.syncSchedule(context)
+                        },
+                        furtiveFocus = furtiveFocus,
+                        onSelectFurtiveFocus = { focus ->
+                            PreferenceHelper.setFurtiveSearchFocus(focus)
+                            DealAlertScheduler.syncSchedule(context)
+                        }
                     )
 
                     Spacer(modifier = Modifier.height(12.dp))

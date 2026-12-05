@@ -31,6 +31,7 @@ import com.example.travelroulette24.data.byok.ApiCredentialsManager
 import com.example.travelroulette24.data.byok.ApiQuotaGovernor
 import com.example.travelroulette24.data.byok.ByokTravelService
 import com.example.travelroulette24.engine.TravelIntelligenceEngine
+import com.example.travelroulette24.festive.HolidayCalendarService
 import com.example.travelroulette24.location.LocalLocationHubResolver
 import com.example.travelroulette24.utils.CurrencyHelper
 import com.example.travelroulette24.utils.DealNotificationDispatcher
@@ -107,8 +108,55 @@ fun MainTravelScreen(
     var showTutorialDialog by remember { mutableStateOf(!PreferenceHelper.isTutorialCompleted()) }
     var filtersExpanded by remember { mutableStateOf(false) }
     val favoriteDestinations by PreferenceHelper.favoriteDestinationsFlow.collectAsState()
+    val monitoringMode by PreferenceHelper.backgroundMonitoringModeFlow.collectAsState()
+    val furtiveStartedAtMs by PreferenceHelper.furtiveStartedAtMsFlow.collectAsState()
+    val festiveModeEnabled by PreferenceHelper.festiveModeEnabledFlow.collectAsState()
+    val festiveCountryCode by PreferenceHelper.festiveCountryCodeFlow.collectAsState()
+    val festiveCountryName by PreferenceHelper.festiveCountryNameFlow.collectAsState()
+    val activeFestiveBridge by PreferenceHelper.currentFestiveWindowFlow.collectAsState()
+    val festiveIsolatedHint by PreferenceHelper.festiveIsolatedHintFlow.collectAsState()
+    val festiveCadence by PreferenceHelper.festiveBridgeCadenceFlow.collectAsState()
+    val festiveScope by PreferenceHelper.festiveSearchScopeFlow.collectAsState()
+    val personalDaysOff by PreferenceHelper.personalDaysOffFlow.collectAsState()
+    val showFurtive12hReminder = PreferenceHelper.hasFurtive12hElapsed(
+        mode = monitoringMode,
+        startedAtMs = furtiveStartedAtMs
+    )
 
     LaunchedEffect(Unit) { savedTripsManager.pruneExpiredTrips() }
+
+    LaunchedEffect(festiveModeEnabled, currentCoords.first, currentCoords.second) {
+        if (!festiveModeEnabled) {
+            DealNotificationDispatcher.dismissAllFestivePrompts(context)
+            return@LaunchedEffect
+        }
+        val snapshot = runCatching {
+            HolidayCalendarService.syncForCoordinates(
+                context = context,
+                latitude = currentCoords.first,
+                longitude = currentCoords.second
+            )
+        }.getOrNull()
+        DealAlertScheduler.syncSchedule(context)
+        val bridge = snapshot?.nextBridge
+        if (bridge != null) {
+            if (PreferenceHelper.shouldPromptFestiveCadence(bridge.id)) {
+                DealNotificationDispatcher.notifyFestiveBridgeCadencePrompt(context, bridge)
+                PreferenceHelper.markFestiveCadencePrompted(bridge.id)
+            }
+            if (PreferenceHelper.shouldPromptFestiveScope(bridge.id)) {
+                DealNotificationDispatcher.notifyFestiveSearchScopePrompt(context, bridge)
+                PreferenceHelper.markFestiveScopePrompted(bridge.id)
+            }
+        }
+    }
+
+    LaunchedEffect(personalDaysOff, festiveModeEnabled) {
+        if (festiveModeEnabled) {
+            HolidayCalendarService.evaluateFromCache(context)
+            DealAlertScheduler.syncSchedule(context)
+        }
+    }
 
     val currencyCode = uiState.currency
     val currencyRate = uiState.currencyRate
@@ -147,14 +195,21 @@ fun MainTravelScreen(
         }
     }
 
-    LaunchedEffect(wishlistDeals, matchingDeals, alertConfig.isEnabled, uiState.isLoading, isRouletteWheelSpinning, currencyCode, currencyRate) {
-        if (!uiState.isLoading && !isRouletteWheelSpinning) {
-            val activeRadarDeals = if (alertConfig.isEnabled) matchingDeals else emptyList()
-            if (wishlistDeals.isNotEmpty() || activeRadarDeals.isNotEmpty()) {
+    LaunchedEffect(wishlistDeals, matchingDeals, favoriteDestinations, alertConfig.isEnabled, uiState.isLoading, isRouletteWheelSpinning, currencyCode, currencyRate) {
+        if (!uiState.isLoading && !isRouletteWheelSpinning && favoriteDestinations.isNotEmpty()) {
+            val desiredRadarDeals = if (alertConfig.isEnabled) {
+                DealNotificationDispatcher.filterDealsToDesiredDestinations(
+                    deals = matchingDeals,
+                    favoriteDestinations = favoriteDestinations
+                )
+            } else {
+                emptyList()
+            }
+            if (wishlistDeals.isNotEmpty() || desiredRadarDeals.isNotEmpty()) {
                 DealNotificationDispatcher.notifyIfNeeded(
                     context = context,
                     wishlistDeals = wishlistDeals,
-                    radarDeals = activeRadarDeals,
+                    radarDeals = desiredRadarDeals,
                     currencyCode = currencyCode,
                     currencyRate = currencyRate
                 )
@@ -456,6 +511,38 @@ fun MainTravelScreen(
             onInspectOnWinner = { resultItem ->
                 highlightedDestinationItem = resultItem
                 viewModel.loadWinnerIntelligence(resultItem)
+            },
+            showFurtive12hReminder = showFurtive12hReminder,
+            onSwitchToPassiveMode = {
+                PreferenceHelper.setBackgroundMonitoringMode(PreferenceHelper.BackgroundMonitoringMode.PASSIVE)
+                DealAlertScheduler.syncSchedule(context)
+                DealNotificationDispatcher.dismissFurtive12hReminder(context)
+            },
+            onSnoozeFurtive12h = {
+                PreferenceHelper.snoozeFurtive12hReminder()
+                DealNotificationDispatcher.dismissFurtive12hReminder(context)
+            },
+            festiveModeEnabled = festiveModeEnabled,
+            festiveCountryLabel = buildFestiveCountryLabel(festiveCountryCode, festiveCountryName),
+            monitoringMode = monitoringMode,
+            activeFestiveBridge = activeFestiveBridge,
+            festiveIsolatedHint = festiveIsolatedHint,
+            festiveCadence = festiveCadence,
+            festiveScope = festiveScope,
+            onSelectFestiveCadence = { cadence ->
+                PreferenceHelper.setFestiveBridgeCadence(cadence)
+                DealNotificationDispatcher.dismissFestiveCadencePrompt(context)
+                DealAlertScheduler.syncSchedule(context)
+            },
+            onSelectFestiveScope = { scope ->
+                PreferenceHelper.setFestiveSearchScope(scope)
+                DealNotificationDispatcher.dismissFestiveScopePrompt(context)
+                DealAlertScheduler.syncSchedule(context)
+            },
+            onAddFestiveSuggestedDay = { dateIso ->
+                PreferenceHelper.addPersonalDayOff(dateIso)
+                HolidayCalendarService.evaluateFromCache(context)
+                DealAlertScheduler.syncSchedule(context)
             },
             controlsBlock = controlsBlock,
             winnerBlock = winnerBlock

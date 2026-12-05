@@ -133,7 +133,20 @@ internal fun LazyListScope.mainOpportunitiesFeed(
     onToggleDesiredHub: (String) -> Unit,
     onChainTravel: (String) -> Unit,
     onInviteFriends: (TravelIntelligenceEngine.ResultItem) -> Unit,
-    onInspectOnWinner: (TravelIntelligenceEngine.ResultItem) -> Unit
+    onInspectOnWinner: (TravelIntelligenceEngine.ResultItem) -> Unit,
+    showFurtive12hReminder: Boolean = false,
+    onSwitchToPassiveMode: () -> Unit = {},
+    onSnoozeFurtive12h: () -> Unit = {},
+    festiveModeEnabled: Boolean = false,
+    festiveCountryLabel: String = "",
+    monitoringMode: PreferenceHelper.BackgroundMonitoringMode = PreferenceHelper.BackgroundMonitoringMode.PASSIVE,
+    activeFestiveBridge: com.example.travelroulette24.festive.FestiveBridgeWindow? = null,
+    festiveIsolatedHint: com.example.travelroulette24.festive.IsolatedHolidayHint? = null,
+    festiveCadence: PreferenceHelper.FestiveBridgeCadence = PreferenceHelper.FestiveBridgeCadence.UNDECIDED,
+    festiveScope: PreferenceHelper.FestiveSearchScope = PreferenceHelper.FestiveSearchScope.UNDECIDED,
+    onSelectFestiveCadence: (PreferenceHelper.FestiveBridgeCadence) -> Unit = {},
+    onSelectFestiveScope: (PreferenceHelper.FestiveSearchScope) -> Unit = {},
+    onAddFestiveSuggestedDay: (String) -> Unit = {}
 ) {
     if (uiState.isLoading) {
         item {
@@ -246,6 +259,31 @@ internal fun LazyListScope.mainOpportunitiesFeed(
                         )
                     }
                 }
+            }
+        }
+
+        if (showFurtive12hReminder) {
+            item {
+                Furtive12hReminderBanner(
+                    onSwitchToPassive = onSwitchToPassiveMode,
+                    onKeepFurtive = onSnoozeFurtive12h
+                )
+            }
+        }
+
+        if (festiveModeEnabled && (activeFestiveBridge != null || festiveIsolatedHint != null)) {
+            item {
+                FestiveBridgeBanner(
+                    countryLabel = festiveCountryLabel,
+                    baseMode = monitoringMode,
+                    activeBridge = activeFestiveBridge,
+                    isolatedHint = festiveIsolatedHint,
+                    festiveCadence = festiveCadence,
+                    festiveScope = festiveScope,
+                    onSelectCadence = onSelectFestiveCadence,
+                    onSelectScope = onSelectFestiveScope,
+                    onAddSuggestedPersonalDay = onAddFestiveSuggestedDay
+                )
             }
         }
 

@@ -35,6 +35,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -43,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -51,13 +53,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.example.travelroulette24.PreferenceHelper
 import com.example.travelroulette24.R
+import com.example.travelroulette24.workers.DealAlertScheduler
 
 private data class TutorialStepContent(
     val icon: String,
     val titleRes: Int,
     val bodyRes: Int,
-    val tipRes: Int
+    val tipRes: Int,
+    val showsMonitoringModeSelector: Boolean = false
 )
 
 /**
@@ -71,6 +76,9 @@ fun TutorialDialog(
     modifier: Modifier = Modifier,
     onOpenWizard: (() -> Unit)? = null
 ) {
+    val context = LocalContext.current
+    val activeMonitoringMode by PreferenceHelper.backgroundMonitoringModeFlow.collectAsState()
+    val activeFurtiveFocus by PreferenceHelper.furtiveSearchFocusFlow.collectAsState()
     val steps = remember {
         listOf(
             TutorialStepContent(
@@ -96,6 +104,13 @@ fun TutorialDialog(
                 titleRes = R.string.tutorial_step4_title,
                 bodyRes = R.string.tutorial_step4_body,
                 tipRes = R.string.tutorial_step4_tip
+            ),
+            TutorialStepContent(
+                icon = "🔋",
+                titleRes = R.string.tutorial_step_modes_title,
+                bodyRes = R.string.tutorial_step_modes_body,
+                tipRes = R.string.tutorial_step_modes_tip,
+                showsMonitoringModeSelector = true
             ),
             TutorialStepContent(
                 icon = "🚀",
@@ -254,6 +269,22 @@ fun TutorialDialog(
                             color = MaterialTheme.colorScheme.onSurface,
                             lineHeight = 22.sp
                         )
+
+                        if (step.showsMonitoringModeSelector) {
+                            ConnectedBackgroundMonitoringModeSelector(
+                                selectedMode = activeMonitoringMode,
+                                onSelectMode = { mode ->
+                                    PreferenceHelper.setBackgroundMonitoringMode(mode)
+                                    DealAlertScheduler.syncSchedule(context)
+                                },
+                                compact = true,
+                                furtiveFocus = activeFurtiveFocus,
+                                onSelectFurtiveFocus = { focus ->
+                                    PreferenceHelper.setFurtiveSearchFocus(focus)
+                                    DealAlertScheduler.syncSchedule(context)
+                                }
+                            )
+                        }
 
                         Card(
                             modifier = Modifier.fillMaxWidth(),

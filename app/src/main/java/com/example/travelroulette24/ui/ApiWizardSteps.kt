@@ -35,6 +35,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.travelroulette24.PreferenceHelper.BackgroundMonitoringMode
+import com.example.travelroulette24.PreferenceHelper.FurtiveSearchFocus
 import com.example.travelroulette24.R
 import com.example.travelroulette24.data.byok.ApiCredentialsManager
 import kotlinx.coroutines.launch
@@ -52,6 +54,10 @@ internal fun ApiWizardStepContent(
     onGeminiKeyChange: (String) -> Unit,
     openHafasEnabled: Boolean,
     onOpenHafasChange: (Boolean) -> Unit,
+    selectedMonitoringMode: BackgroundMonitoringMode,
+    onSelectMonitoringMode: (BackgroundMonitoringMode) -> Unit,
+    selectedFurtiveFocus: FurtiveSearchFocus,
+    onSelectFurtiveFocus: (FurtiveSearchFocus) -> Unit,
     isTestingConnection: Boolean,
     testResultStatus: String?,
     onTestAmadeus: () -> Unit,
@@ -279,6 +285,32 @@ internal fun ApiWizardStepContent(
                             )
                         }
                     }
+                }
+            }
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.bg_mode_section_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                    ConnectedBackgroundMonitoringModeSelector(
+                        selectedMode = selectedMonitoringMode,
+                        onSelectMode = onSelectMonitoringMode,
+                        compact = true,
+                        furtiveFocus = selectedFurtiveFocus,
+                        onSelectFurtiveFocus = onSelectFurtiveFocus
+                    )
                 }
             }
         }

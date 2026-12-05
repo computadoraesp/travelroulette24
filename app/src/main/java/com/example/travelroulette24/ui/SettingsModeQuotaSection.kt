@@ -31,6 +31,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.travelroulette24.PreferenceHelper.BackgroundMonitoringMode
+import com.example.travelroulette24.PreferenceHelper.FurtiveSearchFocus
 import com.example.travelroulette24.R
 import com.example.travelroulette24.data.byok.ApiQuotaGovernor
 
@@ -315,5 +317,70 @@ internal fun ModeAndQuotaSection(
                 )
             }
         }
+    }
+}
+
+@Composable
+internal fun BackgroundMonitoringSettingsSection(
+    selectedMode: BackgroundMonitoringMode,
+    furtiveFocus: FurtiveSearchFocus,
+    furtiveStartedAtMs: Long,
+    onSelectMode: (BackgroundMonitoringMode) -> Unit,
+    onSelectFurtiveFocus: (FurtiveSearchFocus) -> Unit,
+    expandAllEpoch: Int,
+    expandAllTarget: Boolean,
+    festiveEnabled: Boolean = false
+) {
+    val baseBadge = when (selectedMode) {
+        BackgroundMonitoringMode.PASSIVE -> stringResource(R.string.bg_mode_passive_badge)
+        BackgroundMonitoringMode.FURTIVE -> stringResource(R.string.bg_mode_furtive_badge)
+    }
+    val badge = if (festiveEnabled) {
+        "$baseBadge ${stringResource(R.string.festive_short_active_plus)}"
+    } else {
+        baseBadge
+    }
+    val focusSummary = when (furtiveFocus) {
+        FurtiveSearchFocus.MAX_KM_PER_MONEY_IN_BUDGET -> stringResource(R.string.furtive_focus_in_budget)
+        FurtiveSearchFocus.MAX_KM_PER_MONEY_UNLIMITED -> stringResource(R.string.furtive_focus_unlimited)
+        FurtiveSearchFocus.WISHLIST_ONLY -> stringResource(R.string.furtive_focus_wishlist_only)
+    }
+    val baseSummary = when (selectedMode) {
+        BackgroundMonitoringMode.PASSIVE -> stringResource(R.string.bg_mode_passive_short)
+        BackgroundMonitoringMode.FURTIVE -> "${stringResource(R.string.bg_mode_furtive_short)} · $focusSummary"
+    }
+    val summary = if (festiveEnabled) {
+        "$baseSummary ${stringResource(R.string.festive_short_active_plus)}"
+    } else {
+        baseSummary
+    }
+
+    CollapsibleSettingsSection(
+        title = "🔋 ${stringResource(R.string.bg_mode_section_title)}",
+        summary = summary,
+        badgeText = badge,
+        isBadgeHighlighted = selectedMode == BackgroundMonitoringMode.FURTIVE || festiveEnabled,
+        expandAllEpoch = expandAllEpoch,
+        expandAllTarget = expandAllTarget,
+        containerColor = when {
+            selectedMode == BackgroundMonitoringMode.FURTIVE -> MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.3f)
+            festiveEnabled -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.35f)
+            else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+        },
+        borderColor = when {
+            selectedMode == BackgroundMonitoringMode.FURTIVE -> MaterialTheme.colorScheme.tertiary
+            festiveEnabled -> MaterialTheme.colorScheme.secondary
+            else -> MaterialTheme.colorScheme.outlineVariant
+        },
+        testTag = "settings_bg_monitoring_section"
+    ) {
+        ConnectedBackgroundMonitoringModeSelector(
+            selectedMode = selectedMode,
+            onSelectMode = onSelectMode,
+            compact = false,
+            furtiveStartedAtMs = furtiveStartedAtMs,
+            furtiveFocus = furtiveFocus,
+            onSelectFurtiveFocus = onSelectFurtiveFocus
+        )
     }
 }

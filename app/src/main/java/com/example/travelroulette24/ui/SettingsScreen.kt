@@ -27,6 +27,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -42,10 +43,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import com.example.travelroulette24.PreferenceHelper
 import com.example.travelroulette24.R
 import com.example.travelroulette24.data.byok.ApiCredentialsManager
 import com.example.travelroulette24.data.byok.ApiQuotaGovernor
 import com.example.travelroulette24.data.byok.ByokTravelService
+import com.example.travelroulette24.workers.DealAlertScheduler
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -229,6 +232,29 @@ fun SettingsScreen(
                 expandAllTarget = expandAllTarget
             )
 
+            val activeMonitoringMode by PreferenceHelper.backgroundMonitoringModeFlow.collectAsState()
+            val activeFurtiveFocus by PreferenceHelper.furtiveSearchFocusFlow.collectAsState()
+            val furtiveStartedAtMs by PreferenceHelper.furtiveStartedAtMsFlow.collectAsState()
+            val festiveEnabled by PreferenceHelper.festiveModeEnabledFlow.collectAsState()
+            BackgroundMonitoringSettingsSection(
+                selectedMode = activeMonitoringMode,
+                furtiveFocus = activeFurtiveFocus,
+                furtiveStartedAtMs = furtiveStartedAtMs,
+                onSelectMode = { mode ->
+                    form.backgroundMonitoringMode = mode
+                    PreferenceHelper.setBackgroundMonitoringMode(mode)
+                    DealAlertScheduler.syncSchedule(context)
+                },
+                onSelectFurtiveFocus = { focus ->
+                    form.furtiveSearchFocus = focus
+                    PreferenceHelper.setFurtiveSearchFocus(focus)
+                    DealAlertScheduler.syncSchedule(context)
+                },
+                expandAllEpoch = expandAllEpoch,
+                expandAllTarget = expandAllTarget,
+                festiveEnabled = festiveEnabled
+            )
+
             val activeCustomCount = listOf(
                 form.customUrl.isNotBlank() && form.customFlightEnabled,
                 form.customTrainUrl.isNotBlank() && form.customTrainEnabled,
@@ -367,6 +393,9 @@ fun SettingsScreen(
                 form.amadeusSecret = credentialsManager.amadeusApiSecret
                 form.kiwiKey = credentialsManager.kiwiApiKey
                 form.geminiKey = credentialsManager.geminiApiKey
+                form.backgroundMonitoringMode = PreferenceHelper.getBackgroundMonitoringMode()
+                form.furtiveSearchFocus = PreferenceHelper.getFurtiveSearchFocus()
+                DealAlertScheduler.syncSchedule(context)
                 onSaved()
             }
         )

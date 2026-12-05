@@ -43,8 +43,11 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.net.toUri
+import com.example.travelroulette24.PreferenceHelper
+import com.example.travelroulette24.PreferenceHelper.BackgroundMonitoringMode
 import com.example.travelroulette24.R
 import com.example.travelroulette24.data.byok.ApiCredentialsManager
+import com.example.travelroulette24.workers.DealAlertScheduler
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
@@ -72,6 +75,12 @@ fun ApiWizardDialog(
     var kiwiKey by remember { mutableStateOf(credentialsManager.kiwiApiKey) }
     var geminiKey by remember { mutableStateOf(credentialsManager.geminiApiKey) }
     var openHafasEnabled by remember { mutableStateOf(credentialsManager.openHafasEnabled) }
+    var selectedMonitoringMode by remember {
+        mutableStateOf(PreferenceHelper.getBackgroundMonitoringMode())
+    }
+    var selectedFurtiveFocus by remember {
+        mutableStateOf(PreferenceHelper.getFurtiveSearchFocus())
+    }
 
     // Test states
     var isTestingConnection by remember { mutableStateOf(false) }
@@ -219,6 +228,18 @@ fun ApiWizardDialog(
                         },
                         openHafasEnabled = openHafasEnabled,
                         onOpenHafasChange = { openHafasEnabled = it },
+                        selectedMonitoringMode = selectedMonitoringMode,
+                        onSelectMonitoringMode = { mode ->
+                            selectedMonitoringMode = mode
+                            PreferenceHelper.setBackgroundMonitoringMode(mode)
+                            DealAlertScheduler.syncSchedule(context)
+                        },
+                        selectedFurtiveFocus = selectedFurtiveFocus,
+                        onSelectFurtiveFocus = { focus ->
+                            selectedFurtiveFocus = focus
+                            PreferenceHelper.setFurtiveSearchFocus(focus)
+                            DealAlertScheduler.syncSchedule(context)
+                        },
                         isTestingConnection = isTestingConnection,
                         testResultStatus = testResultStatus,
                         onTestAmadeus = {
@@ -259,7 +280,12 @@ fun ApiWizardDialog(
                         },
                         onOpenUrl = ::openUrl,
                         credentialsManager = credentialsManager,
-                        onCompleted = onCompleted
+                        onCompleted = {
+                            PreferenceHelper.setBackgroundMonitoringMode(selectedMonitoringMode)
+                            PreferenceHelper.setFurtiveSearchFocus(selectedFurtiveFocus)
+                            DealAlertScheduler.syncSchedule(context)
+                            onCompleted()
+                        }
                     )
                 }
 
@@ -295,6 +321,9 @@ fun ApiWizardDialog(
                                 credentialsManager.geminiApiKey = geminiKey
                                 credentialsManager.openHafasEnabled = openHafasEnabled
                                 credentialsManager.isRealMode = true
+                                PreferenceHelper.setBackgroundMonitoringMode(selectedMonitoringMode)
+                                PreferenceHelper.setFurtiveSearchFocus(selectedFurtiveFocus)
+                                DealAlertScheduler.syncSchedule(context)
                                 onCompleted()
                             }
                         },

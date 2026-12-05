@@ -28,6 +28,7 @@ import com.example.travelroulette24.data.TravelRepository
 import com.example.travelroulette24.data.byok.ApiCredentialsManager
 import com.example.travelroulette24.data.byok.ApiQuotaGovernor
 import com.example.travelroulette24.data.byok.ByokTravelService
+import com.example.travelroulette24.festive.HolidayCalendarService
 import com.example.travelroulette24.location.LocalLocationHubResolver
 import com.example.travelroulette24.ui.MainTravelScreen
 import com.example.travelroulette24.ui.TravelViewModel
@@ -193,6 +194,9 @@ class MainActivity : ComponentActivity() {
                         lon = lon,
                         isRealGps = false
                     )
+                    if (PreferenceHelper.isFestiveModeEnabled()) {
+                        runCatching { HolidayCalendarService.syncForCoordinates(applicationContext, lat, lon) }
+                    }
                 }
             }
             _isLocatingFlow.value = false
@@ -345,6 +349,9 @@ class MainActivity : ComponentActivity() {
                 lon = lon,
                 isRealGps = true
             )
+            if (PreferenceHelper.isFestiveModeEnabled()) {
+                runCatching { HolidayCalendarService.syncForCoordinates(applicationContext, lat, lon) }
+            }
         }
     }
 

@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.example.travelroulette24.PreferenceHelper
 import com.example.travelroulette24.R
 import com.example.travelroulette24.data.byok.ApiCredentialsManager
 
@@ -65,6 +66,8 @@ internal class SettingsFormState(
 
     var selectedCurrency by mutableStateOf(credentialsManager.currency)
     var searchRadius by mutableIntStateOf(credentialsManager.searchRadiusKm)
+    var backgroundMonitoringMode by mutableStateOf(PreferenceHelper.getBackgroundMonitoringMode())
+    var furtiveSearchFocus by mutableStateOf(PreferenceHelper.getFurtiveSearchFocus())
 
     val hasActiveKeys: Boolean
         get() = (amadeusKey.isNotBlank() && amadeusSecret.isNotBlank()) ||
@@ -127,6 +130,8 @@ internal class SettingsFormState(
         credentialsManager.currency = selectedCurrency
         credentialsManager.searchRadiusKm = searchRadius
         credentialsManager.isRealMode = isRealMode
+        PreferenceHelper.setBackgroundMonitoringMode(backgroundMonitoringMode)
+        PreferenceHelper.setFurtiveSearchFocus(furtiveSearchFocus)
     }
 
     fun clearAll(context: Context, credentialsManager: ApiCredentialsManager) {

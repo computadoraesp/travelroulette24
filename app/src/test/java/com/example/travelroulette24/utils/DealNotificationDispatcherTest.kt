@@ -1,5 +1,6 @@
 package com.example.travelroulette24.utils
 
+import com.example.travelroulette24.PreferenceHelper.FurtiveSearchFocus
 import com.example.travelroulette24.budget.BudgetGuardian
 import com.example.travelroulette24.engine.TravelIntelligenceEngine
 import org.junit.Assert.assertEquals
@@ -82,5 +83,80 @@ class DealNotificationDispatcherTest {
         )
 
         assertEquals(listOf(fcoOpportunity), matches)
+    }
+
+    @Test
+    fun `filterDealsToDesiredDestinations keeps only offers matching desired destinations`() {
+        val fcoDeal = offer("FCO", price = 45.0, isOpportunity = true)
+        val cdgDeal = offer("CDG", price = 19.0, isOpportunity = true)
+
+        val filtered = DealNotificationDispatcher.filterDealsToDesiredDestinations(
+            deals = listOf(fcoDeal, cdgDeal),
+            favoriteDestinations = listOf("FCO")
+        )
+
+        assertEquals(listOf(fcoDeal), filtered)
+        assertTrue(
+            DealNotificationDispatcher.filterDealsToDesiredDestinations(
+                deals = listOf(fcoDeal, cdgDeal),
+                favoriteDestinations = emptyList()
+            ).isEmpty()
+        )
+    }
+
+    @Test
+    fun `findFurtiveKmValueDeals in budget excludes over-budget deals and ranks by highest km per euro`() {
+        // MAD->IST ~2740 km @ 65€ (~42.1 km/€) vs MAD->LIS ~503 km @ 30€ (~16.7 km/€) vs MAD->DXB ~5650 km @ 120€ (over 80€ budget)
+        val lisCheap = offer("LIS", price = 30.0)
+        val istBestInBudget = offer("IST", price = 65.0)
+        val dxbOutsideBudget = offer("DXB", price = 120.0)
+
+        val budget = BudgetGuardian.Budget(
+            maxPerTrip = 80.0,
+            maxPerRoundTrip = 144.0,
+            maxChainStep = 80.0,
+            enabled = true
+        )
+
+        val ranked = DealNotificationDispatcher.findFurtiveKmValueDeals(
+            results = listOf(lisCheap, istBestInBudget, dxbOutsideBudget),
+            focus = FurtiveSearchFocus.MAX_KM_PER_MONEY_IN_BUDGET,
+            budget = budget
+        )
+
+        assertEquals(listOf(istBestInBudget, lisCheap), ranked)
+    }
+
+    @Test
+    fun `findFurtiveKmValueDeals unlimited ignores budget cap and picks global best km per euro`() {
+        val lisCheap = offer("LIS", price = 30.0) // ~16.7 km/€
+        val dxbOutsideBudget = offer("DXB", price = 120.0) // ~47.1 km/€
+
+        val budget = BudgetGuardian.Budget(
+            maxPerTrip = 80.0,
+            maxPerRoundTrip = 144.0,
+            maxChainStep = 80.0,
+            enabled = true
+        )
+
+        val ranked = DealNotificationDispatcher.findFurtiveKmValueDeals(
+            results = listOf(lisCheap, dxbOutsideBudget),
+            focus = FurtiveSearchFocus.MAX_KM_PER_MONEY_UNLIMITED,
+            budget = budget
+        )
+
+        assertEquals(dxbOutsideBudget, ranked.first())
+    }
+
+    @Test
+    fun `findFurtiveKmValueDeals returns empty when focus is wishlist only`() {
+        val istDeal = offer("IST", price = 55.0)
+        val ranked = DealNotificationDispatcher.findFurtiveKmValueDeals(
+            results = listOf(istDeal),
+            focus = FurtiveSearchFocus.WISHLIST_ONLY,
+            budget = null
+        )
+
+        assertTrue(ranked.isEmpty())
     }
 }

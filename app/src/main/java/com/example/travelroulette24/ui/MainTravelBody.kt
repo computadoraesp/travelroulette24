@@ -18,9 +18,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.travelroulette24.PreferenceHelper
 import com.example.travelroulette24.data.PriceAlertManager
 import com.example.travelroulette24.data.SavedTripsManager
 import com.example.travelroulette24.engine.TravelIntelligenceEngine
+import com.example.travelroulette24.festive.FestiveBridgeWindow
+import com.example.travelroulette24.festive.IsolatedHolidayHint
 
 @Composable
 internal fun MainTravelAdaptiveBody(
@@ -51,6 +54,19 @@ internal fun MainTravelAdaptiveBody(
     onChainTravel: (String) -> Unit,
     onInviteFriends: (TravelIntelligenceEngine.ResultItem) -> Unit,
     onInspectOnWinner: (TravelIntelligenceEngine.ResultItem) -> Unit,
+    showFurtive12hReminder: Boolean = false,
+    onSwitchToPassiveMode: () -> Unit = {},
+    onSnoozeFurtive12h: () -> Unit = {},
+    festiveModeEnabled: Boolean = false,
+    festiveCountryLabel: String = "",
+    monitoringMode: PreferenceHelper.BackgroundMonitoringMode = PreferenceHelper.BackgroundMonitoringMode.PASSIVE,
+    activeFestiveBridge: FestiveBridgeWindow? = null,
+    festiveIsolatedHint: IsolatedHolidayHint? = null,
+    festiveCadence: PreferenceHelper.FestiveBridgeCadence = PreferenceHelper.FestiveBridgeCadence.UNDECIDED,
+    festiveScope: PreferenceHelper.FestiveSearchScope = PreferenceHelper.FestiveSearchScope.UNDECIDED,
+    onSelectFestiveCadence: (PreferenceHelper.FestiveBridgeCadence) -> Unit = {},
+    onSelectFestiveScope: (PreferenceHelper.FestiveSearchScope) -> Unit = {},
+    onAddFestiveSuggestedDay: (String) -> Unit = {},
     controlsBlock: @Composable () -> Unit,
     winnerBlock: @Composable (TravelIntelligenceEngine.ResultItem) -> Unit
 ) {
@@ -80,7 +96,20 @@ internal fun MainTravelAdaptiveBody(
             onToggleDesiredHub = onToggleDesiredHub,
             onChainTravel = onChainTravel,
             onInviteFriends = onInviteFriends,
-            onInspectOnWinner = onInspectOnWinner
+            onInspectOnWinner = onInspectOnWinner,
+            showFurtive12hReminder = showFurtive12hReminder,
+            onSwitchToPassiveMode = onSwitchToPassiveMode,
+            onSnoozeFurtive12h = onSnoozeFurtive12h,
+            festiveModeEnabled = festiveModeEnabled,
+            festiveCountryLabel = festiveCountryLabel,
+            monitoringMode = monitoringMode,
+            activeFestiveBridge = activeFestiveBridge,
+            festiveIsolatedHint = festiveIsolatedHint,
+            festiveCadence = festiveCadence,
+            festiveScope = festiveScope,
+            onSelectFestiveCadence = onSelectFestiveCadence,
+            onSelectFestiveScope = onSelectFestiveScope,
+            onAddFestiveSuggestedDay = onAddFestiveSuggestedDay
         )
     }
 

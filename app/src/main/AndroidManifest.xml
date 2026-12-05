@@ -33,6 +33,14 @@
             android:exported="false"
             android:theme="@style/Theme.TravelRoulette24"
             android:windowSoftInputMode="adjustResize" />
+
+        <receiver
+            android:name=".workers.FurtiveModeSwitchReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".workers.FestiveActionReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>
